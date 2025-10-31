@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import sys
@@ -23,6 +23,7 @@ app.add_middleware(
 )
 
 analysis_store = {}
+indexing_status = {"is_indexing": False, "progress": 0, "total": 0, "complete": False}
 
 @app.get("/")
 async def root():
@@ -36,8 +37,51 @@ async def health_check():
         "gemini_configured": gemini_configured
     }
 
+@app.get("/api/indexing-status")
+async def get_indexing_status():
+    """Get the current ChromaDB indexing status"""
+    return indexing_status
+
+def store_to_chromadb_background(parser):
+    """Background task to store cluster metadata in ChromaDB"""
+    global indexing_status
+    try:
+        clusters = list(parser.template_miner.drain.clusters)
+        total_clusters = len(clusters)
+        
+        indexing_status = {
+            "is_indexing": True,
+            "progress": 0,
+            "total": total_clusters,
+            "complete": False
+        }
+        
+        print(f"[ChromaDB] Starting background indexing of {total_clusters} clusters...")
+        
+        # Store cluster metadata in ChromaDB (FAST - no AI analysis yet)
+        storage_result = parser.store_cluster_metadata()
+        
+        indexing_status = {
+            "is_indexing": False,
+            "progress": total_clusters,
+            "total": total_clusters,
+            "complete": True
+        }
+        
+        print(f"[ChromaDB] ✓ Indexing complete! Stored {storage_result['clusters_stored']} cluster metadata entries")
+        
+    except Exception as e:
+        print(f"[ChromaDB] Error during indexing: {str(e)}")
+        indexing_status = {
+            "is_indexing": False,
+            "progress": 0,
+            "total": 0,
+            "complete": False,
+            "error": str(e)
+        }
+
 @app.post("/api/upload")
-async def upload_log(file: UploadFile = File(...)):
+async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundTasks = None):
     if not file.filename.endswith(('.log', '.txt')):
         raise HTTPException(status_code=400, detail="Only .log and .txt files are supported")
     
@@ -51,12 +95,11 @@ async def upload_log(file: UploadFile = File(...)):
         parser.parse_logs(temp_path)
         analysis = parser.analyze_patterns()
         
-        # Store cluster metadata in ChromaDB (FAST - no AI analysis yet)
-        storage_result = parser.store_cluster_metadata()
-        print(f"[ChromaDB] Stored {storage_result['clusters_stored']} cluster metadata entries (without AI analysis)")
-        
         # Store parser in memory so we can analyze later
         analysis_store['_parser'] = parser
+        
+        # Start ChromaDB indexing in background
+        background_tasks.add_task(store_to_chromadb_background, parser)
         
         refined_clusters = {}
         

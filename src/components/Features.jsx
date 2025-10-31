@@ -9,7 +9,7 @@ const Features = () => {
         </svg>
       ),
       title: "AI-Powered Parsing",
-      description: "Drain3 algorithm automatically structures your unstructured logs, detecting patterns and templates without manual configuration."
+      description: "Advanced Drain3 algorithm automatically structures unstructured logs, intelligently detecting patterns and templates without manual configuration or rules."
     },
     {
       icon: (
@@ -18,7 +18,7 @@ const Features = () => {
         </svg>
       ),
       title: "Smart Anomaly Detection",
-      description: "Real-time anomaly detection flags unusual patterns, errors, and suspicious activities as they happen."
+      description: "Intelligent real-time anomaly detection identifies unusual patterns, errors, and suspicious activities instantly, enabling proactive system monitoring."
     },
     {
       icon: (
@@ -27,7 +27,7 @@ const Features = () => {
         </svg>
       ),
       title: "Natural Language Insights",
-      description: "Gemini AI generates human-readable summaries and actionable recommendations from your log data."
+      description: "Powered by Gemini AI, generate clear, human-readable summaries and actionable recommendations from complex log data effortlessly."
     },
     {
       icon: (
@@ -36,7 +36,7 @@ const Features = () => {
         </svg>
       ),
       title: "Lightning Fast Processing",
-      description: "Process thousands of log entries in seconds with optimized algorithms and efficient data structures."
+      description: "Process thousands of log entries in seconds using highly optimized algorithms and efficient data structures for enterprise-scale performance."
     },
     {
       icon: (
@@ -45,7 +45,7 @@ const Features = () => {
         </svg>
       ),
       title: "Visual Analytics",
-      description: "Interactive charts and graphs help you understand trends, patterns, and system health at a glance."
+      description: "Comprehensive interactive dashboards and visualizations provide immediate insights into trends, patterns, and overall system health metrics."
     },
     {
       icon: (
@@ -54,7 +54,7 @@ const Features = () => {
         </svg>
       ),
       title: "Secure & Private",
-      description: "Your log data stays on your infrastructure. We process everything locally with no external data storage."
+      description: "Your log data remains on your infrastructure. All processing occurs locally with no external data storage, ensuring complete privacy and security."
     }
   ]
 
@@ -72,9 +72,9 @@ const Features = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {features.map((feature, index) => (
-            <div 
+            <div
               key={index}
-              className="bg-white/60 backdrop-blur rounded-[1.25rem] p-8 border border-deepgreen/10 hover:shadow-xl hover:border-olive/30 transition-all duration-300 hover:scale-105"
+              className="bg-white/60 rounded-[1.25rem] p-8 border border-deepgreen/10 hover:shadow-xl hover:border-olive/30 transition-all duration-300 hover:scale-105"
             >
               <div className="w-16 h-16 bg-olive/10 rounded-xl flex items-center justify-center mb-6 text-olive">
                 {feature.icon}
@@ -101,7 +101,7 @@ const Features = () => {
               </div>
               <h3 className="text-2xl font-bold text-deepgreen mb-4 font-heading">Upload Logs</h3>
               <p className="text-deepgreen/70">
-                Simply drag and drop your log files or paste log text directly into LogSage.
+                Upload your log files through our intuitive interface. Supports standard .log and .txt formats for seamless integration.
               </p>
             </div>
             <div className="text-center">
@@ -110,7 +110,7 @@ const Features = () => {
               </div>
               <h3 className="text-2xl font-bold text-deepgreen mb-4 font-heading">AI Analysis</h3>
               <p className="text-deepgreen/70">
-                Our AI processes your logs, detecting patterns, anomalies, and extracting insights.
+                Advanced AI processes your logs in real-time, intelligently detecting patterns, anomalies, and extracting actionable insights.
               </p>
             </div>
             <div className="text-center">
@@ -119,7 +119,7 @@ const Features = () => {
               </div>
               <h3 className="text-2xl font-bold text-deepgreen mb-4 font-heading">Get Insights</h3>
               <p className="text-deepgreen/70">
-                View structured logs, anomaly alerts, and AI-generated recommendations instantly.
+                Access structured logs, real-time anomaly alerts, and AI-powered recommendations through comprehensive dashboards instantly.
               </p>
             </div>
           </div>

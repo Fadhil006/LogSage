@@ -50,8 +50,8 @@ const UploadSection = ({ onUpload }) => {
 
       <div
         className={`w-full max-w-3xl border-2 border-dashed rounded-[1.25rem] p-16 text-center transition-all duration-300 ${isDragging
-            ? 'border-olive bg-olive/5 scale-105 shadow-xl'
-            : 'border-deepgreen/20 bg-white/50 hover:border-gold hover:bg-white/80 hover:shadow-lg'
+          ? 'border-olive bg-olive/5 scale-105 shadow-xl'
+          : 'border-deepgreen/20 bg-white/50 hover:border-gold hover:bg-white/80 hover:shadow-lg'
           }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -79,7 +79,7 @@ const UploadSection = ({ onUpload }) => {
               onChange={(e) => e.target.files[0] && handleFileUpload(e.target.files[0])}
               accept=".log,.txt"
             />
-            <span className="inline-block bg-olive text-offwhite px-10 py-4 rounded-full font-bold hover:bg-gold hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+            <span className="inline-block bg-olive text-offwhite px-10 py-4 rounded-full font-bold border-2 border-olive hover:bg-gold hover:border-gold hover:shadow-xl transform hover:scale-105 transition-all duration-300">
               Browse Files
             </span>
           </label>

@@ -65,7 +65,10 @@ const Hero = ({ onNavigate, apiStatus }) => {
           </p>
           <div className="flex justify-center">
             <button
-              onClick={() => onNavigate('upload')}
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+                onNavigate('upload')
+              }}
               className="bg-olive text-offwhite font-bold text-lg py-4 px-12 rounded-full hover:bg-gold transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl"
             >
               Start Analyzing →

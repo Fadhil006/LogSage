@@ -62,15 +62,28 @@ function App() {
       <div className={`max-w-screen-2xl mx-auto ${currentView !== 'home' ? 'pt-20' : ''}`}>
         {currentView === 'home' && <Hero onNavigate={handleNavigate} apiStatus={apiStatus} />}
         {currentView === 'upload' && <UploadSection onUpload={handleUpload} />}
-        {currentView === 'dashboard' && <Dashboard analysisData={analysisData} />}
+        {currentView === 'dashboard' && <Dashboard analysisData={analysisData} onNavigate={handleNavigate} />}
         {currentView === 'features' && <Features />}
         {currentView === 'docs' && <Docs />}
 
         <footer className="border-t border-deepgreen/10 py-8 mt-20">
-          <div className="px-4 sm:px-6 lg:px-12 text-center">
-            <p className="text-taupe text-sm">
-              Made with <span className="text-red-500">❤️</span> by the LogSage Team
-            </p>
+          <div className="px-4 sm:px-6 lg:px-12">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p className="text-taupe text-sm">
+                Made with <span className="text-red-500">❤️</span> by the LogSage Team
+              </p>
+              {apiStatus && (
+                <div className={`flex items-center space-x-2 px-4 py-2 rounded-full border text-xs font-medium ${apiStatus.connected
+                  ? 'bg-green-50 text-black border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.6)]'
+                  : 'bg-yellow-50 border-yellow-200 text-yellow-700'
+                  }`}>
+                  <div className={`w-2 h-2 rounded-full ${apiStatus.connected ? 'bg-green-500' : 'bg-yellow-500'} animate-pulse`}></div>
+                  <span>
+                    {apiStatus.connected ? 'Backend Connected' : 'Backend Offline'}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </footer>
       </div>

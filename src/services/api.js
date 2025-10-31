@@ -152,6 +152,25 @@ class ApiService {
       throw error;
     }
   }
+
+  /**
+   * Get ChromaDB indexing status
+   * @returns {Promise<Object>} Indexing status
+   */
+  async getIndexingStatus() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/indexing-status`);
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch indexing status');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching indexing status:', error);
+      throw error;
+    }
+  }
 }
 
 export default new ApiService();

@@ -14,7 +14,7 @@ export default {
         gold: "#877C46",
         background: "#e8e3da",
         offwhite: "#f2ede4",
-        deepgreen: "#1a5002",
+        deepgreen: "#2d6b0f",
         taupe: "#A09D8F",
       },
       fontFamily: {

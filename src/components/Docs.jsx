@@ -21,7 +21,7 @@ const Docs = () => {
                 <div>
                   <h3 className="text-xl font-bold text-deepgreen mb-3 font-heading transition-colors duration-300">1. Upload Your Logs</h3>
                   <p className="text-deepgreen/70 mb-3 transition-colors duration-300">
-                    Navigate to the upload section and drag & drop your log file, or click "Browse Files" to select a file from your system.
+                    Navigate to the upload section and either drag & drop your log file or click "Browse Files" to select from your file system.
                   </p>
                   <div className="bg-deepgreen/5 rounded-lg p-4 font-mono text-sm text-deepgreen transition-colors duration-300">
                     Supported formats: .log, .txt
@@ -31,7 +31,7 @@ const Docs = () => {
                 <div>
                   <h3 className="text-xl font-bold text-deepgreen mb-3 font-heading transition-colors duration-300">2. Automatic Analysis</h3>
                   <p className="text-deepgreen/70 transition-colors duration-300">
-                    LogSage uses Drain3 algorithm to automatically parse and cluster your logs, identifying:
+                    LogSage leverages the Drain3 algorithm to automatically parse and cluster your logs, intelligently identifying:
                   </p>
                   <ul className="list-disc list-inside text-deepgreen/70 mt-2 space-y-1 ml-4 transition-colors duration-300">
                     <li>Log patterns and templates</li>
@@ -44,7 +44,7 @@ const Docs = () => {
                 <div>
                   <h3 className="text-xl font-bold text-deepgreen mb-3 font-heading transition-colors duration-300">3. View Dashboard</h3>
                   <p className="text-deepgreen/70 transition-colors duration-300">
-                    Access your analysis results in the Dashboard with stats cards, anomaly panels, and parsed log views. Use filters to focus on specific log levels.
+                    Access comprehensive analysis results through the Dashboard featuring statistics cards, anomaly panels, and parsed log views. Utilize filters to focus on specific log levels and patterns.
                   </p>
                 </div>
               </div>
