@@ -8,6 +8,54 @@ body {
   padding: 0;
 }
 
-h1, h2, h3, h4, h5, h6, button, .font-heading {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+.font-heading {
   font-family: "Cabinet Grotesk", system-ui, sans-serif;
+}
+
+/* Vertical text writing mode */
+.writing-mode-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+}
+
+/* Fade in up animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.animation-delay-200 {
+  animation-delay: 0.2s;
+}
+
+.animation-delay-400 {
+  animation-delay: 0.4s;
+}
+
+.animation-delay-600 {
+  animation-delay: 0.6s;
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
 }

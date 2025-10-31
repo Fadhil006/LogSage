@@ -9,14 +9,18 @@ class ApiService {
    * @returns {Promise<Object>} Analysis results
    */
   async uploadLog(file) {
+    console.log('[API] uploadLog called with file:', file.name, 'size:', file.size);
     const formData = new FormData();
     formData.append('file', file);
 
     try {
+      console.log('[API] Sending POST request to', `${API_BASE_URL}/api/upload`);
       const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: formData,
       });
+
+      console.log('[API] Response status:', response.status, response.statusText);
 
       if (!response.ok) {
         let errorMsg = 'Upload failed';
@@ -29,9 +33,11 @@ class ApiService {
         throw new Error(errorMsg);
       }
 
-      return await response.json();
+      const data = await response.json();
+      console.log('[API] Upload successful, received data:', data);
+      return data;
     } catch (error) {
-      console.error('Error uploading log:', error);
+      console.error('[API] Error uploading log:', error);
       // Provide more helpful error message
       if (error.message === 'Failed to fetch') {
         throw new Error('Cannot connect to backend server. Make sure it is running on http://localhost:8000');
@@ -47,7 +53,7 @@ class ApiService {
   async getLogs() {
     try {
       const response = await fetch(`${API_BASE_URL}/api/logs`);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch logs');
       }
@@ -66,7 +72,7 @@ class ApiService {
   async getAnomalies() {
     try {
       const response = await fetch(`${API_BASE_URL}/api/anomalies`);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch anomalies');
       }
@@ -85,7 +91,7 @@ class ApiService {
   async getSummary() {
     try {
       const response = await fetch(`${API_BASE_URL}/api/summary`);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch summary');
       }
@@ -104,7 +110,7 @@ class ApiService {
   async checkHealth() {
     try {
       const response = await fetch(`${API_BASE_URL}/api/health`);
-      
+
       if (!response.ok) {
         throw new Error('API health check failed');
       }

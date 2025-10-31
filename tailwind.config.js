@@ -12,9 +12,9 @@ export default {
         olive: "#154001",
         secondary: "#877C46",
         gold: "#877C46",
-        background: "#F2EDE4",
-        offwhite: "#F2EDE4",
-        deepgreen: "#0F1609",
+        background: "#e8e3da",
+        offwhite: "#f2ede4",
+        deepgreen: "#1a5002",
         taupe: "#A09D8F",
       },
       fontFamily: {

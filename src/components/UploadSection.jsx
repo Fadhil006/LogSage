@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import LoadingAnimation from './LoadingAnimation'
 
 const UploadSection = ({ onUpload }) => {
   const [isDragging, setIsDragging] = useState(false)
@@ -25,10 +26,9 @@ const UploadSection = ({ onUpload }) => {
 
   const handleFileUpload = async (file) => {
     setIsUploading(true)
-    setUploadStatus('Uploading file...')
+    setUploadStatus('Analyzing your logs...')
     try {
       if (onUpload) {
-        setUploadStatus('Parsing with Drain3...')
         await onUpload(file)
         // Navigation happens in onUpload callback - no delay needed
       }
@@ -47,13 +47,12 @@ const UploadSection = ({ onUpload }) => {
       <p className="text-deepgreen/70 text-lg mb-12 max-w-2xl text-center">
         Drop your log files here and let AI analyze them for patterns, anomalies, and insights.
       </p>
-      
+
       <div
-        className={`w-full max-w-3xl border-2 border-dashed rounded-[1.25rem] p-16 text-center transition-all duration-300 ${
-          isDragging 
-            ? 'border-olive bg-olive/5 scale-105 shadow-xl' 
+        className={`w-full max-w-3xl border-2 border-dashed rounded-[1.25rem] p-16 text-center transition-all duration-300 ${isDragging
+            ? 'border-olive bg-olive/5 scale-105 shadow-xl'
             : 'border-deepgreen/20 bg-white/50 hover:border-gold hover:bg-white/80 hover:shadow-lg'
-        }`}
+          }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -88,24 +87,10 @@ const UploadSection = ({ onUpload }) => {
       </div>
 
       {isUploading && (
-        <div className="mt-12 flex flex-col items-center space-y-6">
-          <div className="relative">
-            <div className="w-20 h-20 border-4 border-gold/30 border-t-olive rounded-full animate-spin"></div>
-            <div className="absolute inset-0 w-20 h-20 border-4 border-olive/20 border-b-gold rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
-          </div>
-          <div className="text-center">
-            <p className="text-deepgreen font-semibold text-lg">{uploadStatus || 'Analyzing your logs with Drain3...'}</p>
-            <p className="text-deepgreen/60 text-sm mt-2">Parsing patterns and clustering logs</p>
-          </div>
-          <div className="flex items-center space-x-2 text-xs text-deepgreen/50">
-            <div className="w-2 h-2 bg-olive rounded-full animate-pulse"></div>
-            <span>Fast parsing</span>
-            <div className="w-2 h-2 bg-gold rounded-full animate-pulse" style={{ animationDelay: '0.3s' }}></div>
-            <span>Storing clusters</span>
-            <div className="w-2 h-2 bg-olive rounded-full animate-pulse" style={{ animationDelay: '0.6s' }}></div>
-            <span>Preparing dashboard</span>
-          </div>
-        </div>
+        <LoadingAnimation
+          message={uploadStatus || 'Analyzing your logs...'}
+          subMessage="Parsing patterns and clustering with Drain3"
+        />
       )}
     </div>
   )

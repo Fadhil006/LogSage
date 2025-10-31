@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import LoadingAnimation from './LoadingAnimation';
 
 const LogView = ({ logs: apiLogs }) => {
   const [filter, setFilter] = useState('all');
   const [insightLoading, setInsightLoading] = useState(false);
   const [insight, setInsight] = useState(null);
   const [showInsightModal, setShowInsightModal] = useState(false);
-  
+
   // Default demo logs if none provided from API
   const defaultLogs = [
     { id: 1, timestamp: '2025-10-31 12:00:00', level: 'INFO', message: 'User authentication successful - user_id: 12847' },
@@ -15,11 +16,11 @@ const LogView = ({ logs: apiLogs }) => {
     { id: 5, timestamp: '2025-10-31 12:00:04', level: 'DEBUG', message: 'Cache hit - key: user_session_12847' },
     { id: 6, timestamp: '2025-10-31 12:00:05', level: 'ERROR', message: 'Failed to send email notification - SMTP timeout' },
   ];
-  
+
   const logs = apiLogs && apiLogs.length > 0 ? apiLogs : defaultLogs;
 
   const getLogLevelStyle = (level) => {
-    switch(level) {
+    switch (level) {
       case 'ERROR': return 'text-red-600 bg-red-50';
       case 'WARN': return 'text-yellow-600 bg-yellow-50';
       case 'INFO': return 'text-blue-600 bg-blue-50';
@@ -88,18 +89,17 @@ const LogView = ({ logs: apiLogs }) => {
             <button
               key={level}
               onClick={() => setFilter(level)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 font-heading ${
-                filter === level 
-                  ? 'bg-olive text-offwhite shadow-md' 
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 font-heading ${filter === level
+                  ? 'bg-olive text-offwhite shadow-md'
                   : 'bg-white text-deepgreen hover:bg-deepgreen/5'
-              }`}
+                }`}
             >
               {level.charAt(0).toUpperCase() + level.slice(1)}
             </button>
           ))}
         </div>
       </div>
-      
+
       <div className="bg-deepgreen/5 rounded-[1.25rem] p-4 max-h-96 overflow-y-auto font-mono text-sm">
         {filteredLogs.map((log) => (
           <div key={log.id} className="mb-3 pb-3 border-b border-deepgreen/10 last:border-0 hover:bg-white/50 p-2 rounded-lg transition-colors duration-150">
@@ -146,16 +146,10 @@ const LogView = ({ logs: apiLogs }) => {
             </div>
 
             {insightLoading ? (
-              <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                <div className="relative">
-                  <div className="animate-spin rounded-full h-16 w-16 border-4 border-olive/30 border-t-olive"></div>
-                  <div className="absolute inset-0 animate-spin rounded-full h-16 w-16 border-4 border-gold/20 border-b-gold" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
-                </div>
-                <div className="text-center">
-                  <p className="text-deepgreen font-semibold">Analyzing with Gemini AI...</p>
-                  <p className="text-deepgreen/60 text-sm mt-1">Generating natural language insights</p>
-                </div>
-              </div>
+              <LoadingAnimation
+                message="Analyzing with Gemini AI..."
+                subMessage="Generating natural language insights"
+              />
             ) : insight ? (
               <div className="space-y-6">
                 {insight.cached && (
