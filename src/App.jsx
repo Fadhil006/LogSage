@@ -15,7 +15,6 @@ function App() {
   const [analysisData, setAnalysisData] = useState(null)
   const [apiStatus, setApiStatus] = useState({ connected: false, geminiConfigured: false })
 
-  // Check API health on mount
   useEffect(() => {
     checkApiHealth()
   }, [])
@@ -36,19 +35,14 @@ function App() {
   const handleUpload = async (file) => {
     console.log('File uploaded:', file.name)
     try {
-      // Call backend API to analyze the log
       const result = await apiService.uploadLog(file)
       console.log('Analysis result:', result)
-      
-      // Store analysis data for dashboard
       setAnalysisData(result)
-      
-      // Navigate to dashboard immediately after successful upload
       setCurrentView('dashboard')
     } catch (error) {
       console.error('Upload failed:', error)
       alert(`Upload failed: ${error.message}`)
-      throw error // Re-throw so UploadSection can handle it
+      throw error
     }
   }
 
@@ -67,7 +61,6 @@ function App() {
         {currentView === 'features' && <Features />}
         {currentView === 'docs' && <Docs />}
         
-        {/* Footer */}
         <footer className="border-t border-deepgreen/10 py-8 mt-20">
           <div className="px-4 sm:px-6 lg:px-12 text-center">
             <p className="text-taupe text-sm">

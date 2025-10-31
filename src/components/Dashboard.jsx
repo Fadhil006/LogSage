@@ -4,7 +4,6 @@ import AnomalyPanel from './AnomalyPanel'
 import SummaryPanel from './SummaryPanel'
 
 const Dashboard = ({ analysisData }) => {
-  // Use real data from API or fallback to demo data
   const stats = analysisData?.stats || {
     total_logs: 1247,
     anomaly_count: 23,
@@ -13,7 +12,7 @@ const Dashboard = ({ analysisData }) => {
   
   const anomalies = analysisData?.anomalies || []
   const logs = analysisData?.parsed_logs || []
-  const aiSummary = analysisData?.ai_summary || 'Upload logs to see AI-generated insights'
+  const aiSummary = analysisData?.ai_summary || 'Upload logs to see insights'
   return (
     <main className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-12">

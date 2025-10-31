@@ -27,11 +27,10 @@ const UploadSection = ({ onUpload }) => {
     setIsUploading(true)
     setUploadStatus('Uploading file...')
     try {
-      // Actually call the upload handler
       if (onUpload) {
-        setUploadStatus('Analyzing logs with AI...')
+        setUploadStatus('Analyzing logs...')
         await onUpload(file)
-        setUploadStatus('Success! Redirecting to dashboard...')
+        setUploadStatus('Success! Redirecting...')
       }
     } catch (error) {
       console.error('Upload error:', error)
