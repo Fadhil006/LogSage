@@ -10,45 +10,14 @@ import Features from './components/Features'
 import Docs from './components/Docs'
 import apiService from './services/api'
 
-// Initialize dark mode immediately before component renders
-const getInitialDarkMode = () => {
-  const savedMode = localStorage.getItem('darkMode')
-  if (savedMode !== null) {
-    return savedMode === 'true'
-  }
-  return true // Default to dark mode
-}
-
-// Apply dark mode class immediately
-if (getInitialDarkMode()) {
-  document.documentElement.classList.add('dark')
-} else {
-  document.documentElement.classList.remove('dark')
-}
-
 function App() {
   const [currentView, setCurrentView] = useState('home')
   const [analysisData, setAnalysisData] = useState(null)
   const [apiStatus, setApiStatus] = useState({ connected: false, geminiConfigured: false })
-  const [darkMode, setDarkMode] = useState(getInitialDarkMode())
 
   useEffect(() => {
     checkApiHealth()
-    // Save dark mode to localStorage if not already saved
-    if (localStorage.getItem('darkMode') === null) {
-      localStorage.setItem('darkMode', 'true')
-    }
   }, [])
-
-  useEffect(() => {
-    // Apply dark mode to document
-    if (darkMode) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
-    localStorage.setItem('darkMode', darkMode)
-  }, [darkMode])
 
   const checkApiHealth = async () => {
     try {
@@ -87,8 +56,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background dark:bg-deepgreen transition-colors duration-300">
-      <Header onNavigate={handleNavigate} darkMode={darkMode} setDarkMode={setDarkMode} apiStatus={apiStatus} currentView={currentView} />
+    <div className="min-h-screen bg-background">
+      <Header onNavigate={handleNavigate} apiStatus={apiStatus} currentView={currentView} />
 
       <div className={`max-w-screen-2xl mx-auto ${currentView !== 'home' ? 'pt-20' : ''}`}>
         {currentView === 'home' && <Hero onNavigate={handleNavigate} apiStatus={apiStatus} />}
@@ -97,9 +66,9 @@ function App() {
         {currentView === 'features' && <Features />}
         {currentView === 'docs' && <Docs />}
 
-        <footer className="border-t border-deepgreen/10 dark:border-gold/20 py-8 mt-20 transition-colors duration-300">
+        <footer className="border-t border-deepgreen/10 py-8 mt-20">
           <div className="px-4 sm:px-6 lg:px-12 text-center">
-            <p className="text-taupe dark:text-offwhite/70 text-sm transition-colors duration-300">
+            <p className="text-taupe text-sm">
               Made with <span className="text-red-500">❤️</span> by the LogSage Team
             </p>
           </div>

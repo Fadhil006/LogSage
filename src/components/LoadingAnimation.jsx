@@ -30,9 +30,9 @@ const LoadingAnimation = ({ message = 'Processing...', subMessage = '' }) => {
 
             {/* Text */}
             <div className="text-center">
-                <p className="text-deepgreen dark:text-offwhite font-bold text-xl mb-2">{message}</p>
+                <p className="text-deepgreen font-bold text-xl mb-2">{message}</p>
                 {subMessage && (
-                    <p className="text-deepgreen/70 dark:text-offwhite/70 text-sm">{subMessage}</p>
+                    <p className="text-deepgreen/70 text-sm">{subMessage}</p>
                 )}
             </div>
 
