@@ -1,0 +1,33 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: "#154001",
+        olive: "#154001",
+        secondary: "#877C46",
+        gold: "#877C46",
+        background: "#F2EDE4",
+        offwhite: "#F2EDE4",
+        deepgreen: "#0F1609",
+        taupe: "#A09D8F",
+      },
+      fontFamily: {
+        heading: ['"Cabinet Grotesk"', 'system-ui', 'sans-serif'],
+        body: ['"Happy Times"', 'Georgia', 'serif'],
+        sans: ['"Happy Times"', 'Georgia', 'serif'],
+      },
+      borderRadius: {
+        DEFAULT: '1.25rem',
+        'lg': '1.25rem',
+        'xl': '1.25rem',
+        'full': '9999px',
+      },
+    },
+  },
+  plugins: [],
+}

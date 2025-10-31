@@ -1,0 +1,120 @@
+// API service for communicating with FastAPI backend
+
+const API_BASE_URL = 'http://localhost:8000';
+
+class ApiService {
+  /**
+   * Upload and analyze a log file
+   * @param {File} file - The log file to upload
+   * @returns {Promise<Object>} Analysis results
+   */
+  async uploadLog(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        let errorMsg = 'Upload failed';
+        try {
+          const error = await response.json();
+          errorMsg = error.detail || errorMsg;
+        } catch {
+          errorMsg = `Server error: ${response.status} ${response.statusText}`;
+        }
+        throw new Error(errorMsg);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error uploading log:', error);
+      // Provide more helpful error message
+      if (error.message === 'Failed to fetch') {
+        throw new Error('Cannot connect to backend server. Make sure it is running on http://localhost:8000');
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Get parsed logs
+   * @returns {Promise<Object>} Parsed logs data
+   */
+  async getLogs() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/logs`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch logs');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching logs:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get detected anomalies
+   * @returns {Promise<Object>} Anomalies data
+   */
+  async getAnomalies() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/anomalies`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch anomalies');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching anomalies:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get AI-generated summary
+   * @returns {Promise<Object>} Summary data
+   */
+  async getSummary() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/summary`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch summary');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching summary:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Check API health
+   * @returns {Promise<Object>} Health status
+   */
+  async checkHealth() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/health`);
+      
+      if (!response.ok) {
+        throw new Error('API health check failed');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error checking API health:', error);
+      return { status: 'unavailable', gemini_configured: false };
+    }
+  }
+}
+
+export default new ApiService();

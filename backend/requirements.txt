@@ -1,0 +1,5 @@
+drain3
+google-generativeai
+fastapi
+uvicorn[standard]
+python-multipart
