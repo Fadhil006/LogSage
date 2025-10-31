@@ -82,8 +82,8 @@ def store_to_chromadb_background(parser):
 
 @app.post("/api/upload")
 async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundTasks = None):
-    if not file.filename.endswith(('.log', '.txt')):
-        raise HTTPException(status_code=400, detail="Only .log and .txt files are supported")
+    if not file.filename.endswith(('.log', '.txt', '.csv')):
+        raise HTTPException(status_code=400, detail="Only .log, .txt, and .csv files are supported")
     
     try:
         with tempfile.NamedTemporaryFile(mode='wb', delete=False, suffix='.log') as temp_file:
@@ -91,8 +91,17 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
             temp_file.write(content)
             temp_path = temp_file.name
         
-        parser = EnhancedLogParser(use_llm=False)  # Disable LLM for fast upload
-        parser.parse_logs(temp_path)
+        # Auto-detect format and use appropriate parser
+        from src.custom.format_detector import get_parser_for_file, is_dlt_format
+        
+        is_dlt, format_type = is_dlt_format(temp_path)
+        parser, detected_format = get_parser_for_file(temp_path, use_llm=False)
+        
+        # Parse based on detected format
+        if is_dlt and format_type.startswith('dlt'):
+            parser.parse_dlt_logs(temp_path)
+        else:
+            parser.parse_logs(temp_path)
         analysis = parser.analyze_patterns()
         
         # Store parser in memory so we can analyze later
@@ -116,24 +125,36 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
         for cluster in clusters_sorted:
             frequency = cluster.size / total_logs if total_logs > 0 else 0
             if frequency < 0.05 or cluster.size <= 2:
-                anomalies.append({
+                anomaly_data = {
                     "id": cluster.cluster_id,
                     "template": cluster.get_template(),
                     "count": cluster.size,
                     "severity": "High" if cluster.size == 1 else "Medium" if cluster.size == 2 else "Low",
                     "frequency": round(frequency * 100, 2)
-                })
+                }
+                # Add DLT metadata if available
+                if hasattr(parser, 'dlt_metadata') and cluster.cluster_id in parser.dlt_metadata:
+                    dlt_info = parser.dlt_metadata[cluster.cluster_id]
+                    anomaly_data["ecus"] = list(dlt_info.get('ecus', []))[:3]
+                    anomaly_data["app_ids"] = list(dlt_info.get('app_ids', []))[:3]
+                anomalies.append(anomaly_data)
         
         frequent_patterns = []
         for cluster in clusters_sorted[:10]:
             frequency = cluster.size / total_logs if total_logs > 0 else 0
             if frequency >= 0.05:
-                frequent_patterns.append({
+                pattern_data = {
                     "id": cluster.cluster_id,
                     "template": cluster.get_template(),
                     "count": cluster.size,
                     "frequency": round(frequency * 100, 2)
-                })
+                }
+                # Add DLT metadata if available
+                if hasattr(parser, 'dlt_metadata') and cluster.cluster_id in parser.dlt_metadata:
+                    dlt_info = parser.dlt_metadata[cluster.cluster_id]
+                    pattern_data["ecus"] = list(dlt_info.get('ecus', []))[:3]
+                    pattern_data["app_ids"] = list(dlt_info.get('app_ids', []))[:3]
+                frequent_patterns.append(pattern_data)
         
         parsed_logs = []
         sample_lines = content.decode('utf-8', errors='ignore').split('\n')[:100]
@@ -172,6 +193,8 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
         result = {
             "success": True,
             "filename": file.filename,
+            "format_detected": format_type,  # Show what format was detected
+            "is_dlt": is_dlt,  # Flag for frontend to show DLT-specific features
             "stats": {
                 "total_logs": total_logs,
                 "total_patterns": total_patterns,
