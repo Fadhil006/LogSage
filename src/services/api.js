@@ -115,6 +115,37 @@ class ApiService {
       return { status: 'unavailable', gemini_configured: false };
     }
   }
+
+  /**
+   * Analyze clusters with AI (on-demand Gemini analysis)
+   * @returns {Promise<Object>} AI insights for all clusters
+   */
+  async analyzeClusters() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/analyze-clusters`, {
+        method: 'POST',
+      });
+
+      if (!response.ok) {
+        let errorMsg = 'AI analysis failed';
+        try {
+          const error = await response.json();
+          errorMsg = error.detail || errorMsg;
+        } catch {
+          errorMsg = `Server error: ${response.status} ${response.statusText}`;
+        }
+        throw new Error(errorMsg);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error analyzing clusters:', error);
+      if (error.message === 'Failed to fetch') {
+        throw new Error('Cannot connect to backend server. Make sure it is running on http://localhost:8000');
+      }
+      throw error;
+    }
+  }
 }
 
 export default new ApiService();

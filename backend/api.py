@@ -10,6 +10,7 @@ sys.path.append(str(Path(__file__).parent / "src"))
 
 from src.custom.enhanced_parser import EnhancedLogParser
 from src.custom.config import GEMINI_API_KEY
+from src.custom.chroma_service import get_chroma_service
 
 app = FastAPI(title="LogSage API", version="1.0.0")
 
@@ -46,9 +47,17 @@ async def upload_log(file: UploadFile = File(...)):
             temp_file.write(content)
             temp_path = temp_file.name
         
-        parser = EnhancedLogParser(use_llm=False)
+        parser = EnhancedLogParser(use_llm=False)  # Disable LLM for fast upload
         parser.parse_logs(temp_path)
         analysis = parser.analyze_patterns()
+        
+        # Store cluster metadata in ChromaDB (FAST - no AI analysis yet)
+        storage_result = parser.store_cluster_metadata()
+        print(f"[ChromaDB] Stored {storage_result['clusters_stored']} cluster metadata entries (without AI analysis)")
+        
+        # Store parser in memory so we can analyze later
+        analysis_store['_parser'] = parser
+        
         refined_clusters = {}
         
         clusters_sorted = sorted(
@@ -97,11 +106,19 @@ async def upload_log(file: UploadFile = File(...)):
                 elif "DEBUG" in line.upper():
                     level = "DEBUG"
                 
+                # Find the cluster_id for this log line
+                cluster_id = None
+                for cid, log_lines in parser.log_lines_by_cluster.items():
+                    if line.strip() in log_lines:
+                        cluster_id = cid
+                        break
+                
                 parsed_logs.append({
                     "id": i + 1,
                     "timestamp": timestamp,
                     "level": level,
-                    "message": line.strip()
+                    "message": line.strip(),
+                    "cluster_id": cluster_id  # Add cluster ID for AI insight fetching
                 })
         
         ai_summary = f"Analyzed {total_logs} log entries and identified {len(anomalies)} anomalies across {total_patterns} distinct patterns."
@@ -168,6 +185,177 @@ async def get_summary():
         "summary": latest_analysis.get("ai_summary", ""),
         "stats": latest_analysis.get("stats", {})
     }
+
+@app.post("/api/analyze-clusters")
+async def analyze_clusters():
+    """
+    Generate AI insights for all clusters using Gemini.
+    This is called ON-DEMAND when user clicks "AI Summarize" button.
+    Returns comprehensive AI analysis of all log clusters.
+    """
+    try:
+        # Get the stored parser instance
+        parser = analysis_store.get('_parser')
+        if not parser:
+            raise HTTPException(
+                status_code=400, 
+                detail="No logs have been uploaded yet. Please upload logs first."
+            )
+        
+        print("\n[AI ANALYSIS] Starting on-demand Gemini analysis...")
+        
+        # Generate AI insights for all clusters
+        insights_result = parser.generate_and_store_insights()
+        
+        print(f"[AI ANALYSIS] Complete! Generated {insights_result['insights_generated']} insights")
+        
+        # Fetch all insights from ChromaDB
+        chroma_service = get_chroma_service()
+        all_cluster_ids = chroma_service.get_all_cluster_ids()
+        
+        ai_insights = []
+        for cluster_id in all_cluster_ids:
+            insight = chroma_service.get_cluster_insight(cluster_id)
+            if insight:
+                ai_insights.append(insight)
+        
+        # Generate overall summary
+        total_clusters = insights_result.get('total_clusters', 0)
+        insights_generated = insights_result.get('insights_generated', 0)
+        
+        overall_summary = f"AI analysis complete! Analyzed {total_clusters} log patterns and generated {insights_generated} new insights using Gemini."
+        
+        return JSONResponse(content={
+            "success": True,
+            "ai_summary": overall_summary,
+            "insights": ai_insights,
+            "stats": {
+                "total_clusters": total_clusters,
+                "insights_generated": insights_generated,
+                "insights_skipped": insights_result.get('insights_skipped', 0)
+            }
+        })
+        
+    except Exception as e:
+        import traceback
+        error_detail = f"Error analyzing clusters: {str(e)}\n{traceback.format_exc()}"
+        print(error_detail)
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/cluster/{cluster_id}/insight")
+async def get_cluster_insight(cluster_id: str):
+    """
+    Get AI-generated insight for a specific log cluster.
+    
+    Flow:
+    1. Check ChromaDB for existing AI analysis
+    2. If found and analyzed → return it
+    3. If not analyzed or not found → generate with Gemini → store → return
+    
+    This provides on-demand, lazy AI analysis per cluster.
+    """
+    try:
+        chroma_service = get_chroma_service()
+        
+        # First, check if we already have an AI-analyzed insight
+        existing_insight = chroma_service.get_cluster_insight(cluster_id)
+        
+        # Check if it's been AI-analyzed (not just raw metadata)
+        placeholder_texts = ["[Not yet analyzed", "[Waiting for AI"]
+        is_analyzed = existing_insight and not any(
+            ph in existing_insight.get("natural_language_explanation", "") 
+            for ph in placeholder_texts
+        )
+        
+        if is_analyzed:
+            print(f"[CACHE HIT] Returning cached AI insight for cluster {cluster_id}")
+            return JSONResponse(content={
+                "success": True,
+                "cluster_id": cluster_id,
+                "insight": existing_insight,
+                "cached": True
+            })
+        
+        # Need to generate AI insight
+        print(f"[CACHE MISS] Generating new AI insight for cluster {cluster_id}")
+        
+        # Get the stored parser to access cluster data
+        parser = analysis_store.get('_parser')
+        if not parser:
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "success": False,
+                    "message": "No parser instance found. Please upload logs first.",
+                    "cluster_id": cluster_id
+                }
+            )
+        
+        # Find the cluster
+        cluster = None
+        for c in parser.template_miner.drain.clusters:
+            if str(c.cluster_id) == cluster_id:
+                cluster = c
+                break
+        
+        if not cluster:
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "success": False,
+                    "message": f"Cluster {cluster_id} not found",
+                    "cluster_id": cluster_id
+                }
+            )
+        
+        # Generate AI insight using Gemini
+        from src.custom.llm_analyzer import LLMLogAnalyzer
+        llm_analyzer = LLMLogAnalyzer()
+        
+        template = cluster.get_template()
+        sample_logs = parser.log_lines_by_cluster.get(int(cluster_id), [])[:5]
+        
+        print(f"[GEMINI] Analyzing cluster {cluster_id}: {template[:60]}...")
+        
+        insight_data = llm_analyzer.generate_cluster_insight(
+            template, sample_logs, cluster_id
+        )
+        
+        # Store the AI-analyzed insight in ChromaDB
+        chroma_service.store_cluster_insight(
+            cluster_id=cluster_id,
+            cluster_template=template,
+            natural_language_explanation=insight_data['explanation'],
+            suggested_fix=insight_data['fix'],
+            log_samples=sample_logs,
+            metadata={
+                "cluster_size": cluster.size,
+                "percentage": (cluster.size / parser.total_lines * 100) if parser.total_lines > 0 else 0,
+                "ai_analyzed": True
+            }
+        )
+        
+        print(f"[SUCCESS] Generated and stored AI insight for cluster {cluster_id}")
+        
+        # Return the newly generated insight
+        return JSONResponse(content={
+            "success": True,
+            "cluster_id": cluster_id,
+            "insight": {
+                "cluster_id": cluster_id,
+                "cluster_template": template,
+                "natural_language_explanation": insight_data['explanation'],
+                "suggested_fix": insight_data['fix'],
+                "log_samples": sample_logs
+            },
+            "cached": False
+        })
+        
+    except Exception as e:
+        import traceback
+        error_detail = f"Error fetching/generating insight: {str(e)}\n{traceback.format_exc()}"
+        print(error_detail)
+        raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
     import uvicorn

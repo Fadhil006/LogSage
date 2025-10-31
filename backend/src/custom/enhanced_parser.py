@@ -6,6 +6,7 @@ from drain3 import TemplateMiner
 from drain3.file_persistence import FilePersistence
 from drain3.template_miner_config import TemplateMinerConfig
 from llm_analyzer import LLMLogAnalyzer
+from chroma_service import get_chroma_service
 from config import RARE_PATTERN_THRESHOLD, FREQUENCY_THRESHOLD
 import json
 
@@ -26,6 +27,7 @@ class EnhancedLogParser:
         self.use_llm = use_llm
         if use_llm:
             self.llm_analyzer = LLMLogAnalyzer()
+            self.chroma_service = get_chroma_service()
         
         self.total_lines = 0
         self.new_patterns = []
@@ -181,6 +183,139 @@ class EnhancedLogParser:
             "rare_patterns": rare_patterns,
             "total_lines": self.total_lines,
             "new_patterns": len(self.new_patterns)
+        }
+    
+    def store_cluster_metadata(self):
+        """
+        Store only cluster metadata (templates, samples) in ChromaDB WITHOUT generating AI insights.
+        This is fast and allows immediate dashboard display.
+        AI insights will be generated on-demand when user clicks lightbulb icon.
+        """
+        
+        # Always get chroma service for storage
+        chroma_service = get_chroma_service()
+        
+        print("\n" + "=" * 80)
+        print("STORING CLUSTER METADATA IN CHROMADB (WITHOUT AI INSIGHTS)")
+        print("=" * 80 + "\n")
+        
+        clusters_sorted = sorted(
+            self.template_miner.drain.clusters,
+            key=lambda x: x.size,
+            reverse=True
+        )
+        
+        clusters_stored = 0
+        
+        for cluster in clusters_sorted:
+            cluster_id = str(cluster.cluster_id)
+            template = cluster.get_template()
+            sample_logs = self.log_lines_by_cluster.get(int(cluster_id), [])[:5]
+            
+            # Store basic cluster info WITHOUT generating Gemini insights
+            # This is fast and just stores the raw data
+            try:
+                success = chroma_service.store_cluster_insight(
+                    cluster_id=cluster_id,
+                    cluster_template=template,
+                    natural_language_explanation="[Not yet analyzed - Click AI Summarize button]",
+                    suggested_fix="[Waiting for AI analysis]",
+                    log_samples=sample_logs,
+                    metadata={
+                        "cluster_size": cluster.size,
+                        "percentage": (cluster.size / self.total_lines * 100) if self.total_lines > 0 else 0,
+                        "ai_analyzed": False  # Mark as not yet analyzed
+                    }
+                )
+                
+                if success:
+                    print(f"[STORED] Cluster {cluster_id} metadata saved")
+                    clusters_stored += 1
+                    
+            except Exception as e:
+                print(f"[ERROR] Exception storing Cluster {cluster_id}: {str(e)}")
+        
+        print(f"\n[COMPLETE] Stored {clusters_stored} cluster metadata entries (fast, without AI analysis)")
+        
+        return {
+            "clusters_stored": clusters_stored,
+            "total_clusters": len(clusters_sorted)
+        }
+    
+    def generate_and_store_insights(self):
+        """
+        Generate AI insights for all clusters and UPDATE them in ChromaDB.
+        This is called ON-DEMAND when user clicks "AI Summarize" button.
+        Only processes clusters that haven't been analyzed yet.
+        """
+        
+        if not self.use_llm:
+            print("[INFO] LLM is disabled. Skipping AI insight generation.")
+            return {"insights_generated": 0}
+        
+        print("\n" + "=" * 80)
+        print("GENERATING AI INSIGHTS WITH GEMINI (ON-DEMAND)")
+        print("=" * 80 + "\n")
+        
+        clusters_sorted = sorted(
+            self.template_miner.drain.clusters,
+            key=lambda x: x.size,
+            reverse=True
+        )
+        
+        insights_generated = 0
+        insights_skipped = 0
+        
+        for cluster in clusters_sorted:
+            cluster_id = str(cluster.cluster_id)
+            
+            # Check if insight already analyzed
+            existing = self.chroma_service.get_cluster_insight(cluster_id)
+            if existing and existing.get("natural_language_explanation") != "[Not yet analyzed - Click AI Summarize button]":
+                print(f"[SKIP] Cluster {cluster_id} already analyzed")
+                insights_skipped += 1
+                continue
+            
+            template = cluster.get_template()
+            sample_logs = self.log_lines_by_cluster.get(int(cluster_id), [])[:5]
+            
+            print(f"[ANALYZING] Cluster {cluster_id} - {template[:60]}...")
+            
+            try:
+                # Generate insight using Gemini
+                insight = self.llm_analyzer.generate_cluster_insight(
+                    template, sample_logs, cluster_id
+                )
+                
+                # Update in ChromaDB with real AI insights
+                success = self.chroma_service.store_cluster_insight(
+                    cluster_id=cluster_id,
+                    cluster_template=template,
+                    natural_language_explanation=insight['explanation'],
+                    suggested_fix=insight['fix'],
+                    log_samples=sample_logs,
+                    metadata={
+                        "cluster_size": cluster.size,
+                        "percentage": (cluster.size / self.total_lines * 100) if self.total_lines > 0 else 0,
+                        "ai_analyzed": True
+                    }
+                )
+                
+                if success:
+                    print(f"[SUCCESS] AI insight generated for Cluster {cluster_id}")
+                    insights_generated += 1
+                else:
+                    print(f"[ERROR] Failed to store insight for Cluster {cluster_id}")
+                    
+            except Exception as e:
+                print(f"[ERROR] Exception processing Cluster {cluster_id}: {str(e)}")
+        
+        print(f"\n[COMPLETE] Generated {insights_generated} new AI insights, skipped {insights_skipped} already analyzed")
+        
+        return {
+            "insights_generated": insights_generated,
+            "insights_skipped": insights_skipped,
+            "total_clusters": len(clusters_sorted)
         }
     
     def export_structured_logs(self, output_file="structured_logs.json"):

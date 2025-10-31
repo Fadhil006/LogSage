@@ -191,3 +191,110 @@ Only list if truly equivalent."""
             return response.text
         except Exception as e:
             return f"Error merging clusters: {str(e)}"
+    
+    def generate_cluster_insight(self, cluster_template, sample_logs, cluster_id):
+        """
+        Generate comprehensive insight for a log cluster to be stored in ChromaDB.
+        Returns natural language explanation and suggested fix.
+        
+        This uses a carefully crafted prompt template to get consistent, actionable insights.
+        """
+        
+        prompt = f"""You are an expert log analyst. Analyze this log pattern and provide clear, actionable insights.
+
+Cluster ID: {cluster_id}
+Log Template Pattern: {cluster_template}
+
+Sample Log Entries:
+"""
+        for i, log in enumerate(sample_logs[:5], 1):
+            prompt += f"\n{i}. {log}"
+        
+        prompt += """
+
+Provide your analysis in this EXACT format (no extra text):
+
+EXPLANATION:
+[Write 2-3 concise sentences explaining what this log pattern represents. Focus on: What action/event is happening? Is this normal or problematic? What system/component does this affect?]
+
+FIX:
+[Provide specific, actionable steps. If it's an error: suggest how to fix it. If it's a warning: explain when to act. If it's normal: mention what metric/pattern to monitor. Keep it under 3 sentences.]
+
+Rules:
+- Be developer-friendly and practical
+- Use clear, non-technical language where possible
+- Focus on actionable insights
+- Keep it concise (max 150 words total)"""
+
+        try:
+            response = self.model.generate_content(
+                prompt,
+                generation_config=genai.GenerationConfig(
+                    temperature=LLM_TEMPERATURE,
+                )
+            )
+            
+            # Parse the response to extract explanation and fix
+            response_text = response.text.strip()
+            
+            explanation = ""
+            fix = ""
+            
+            # Try to parse structured response
+            if "EXPLANATION:" in response_text and "FIX:" in response_text:
+                parts = response_text.split("EXPLANATION:")
+                if len(parts) > 1:
+                    rest = parts[1].split("FIX:")
+                    explanation = rest[0].strip()
+                    if len(rest) > 1:
+                        fix = rest[1].strip()
+                        # Clean up any trailing sections
+                        if "Rules:" in fix:
+                            fix = fix.split("Rules:")[0].strip()
+            
+            # Fallback if parsing failed or empty results
+            if not explanation or not fix:
+                # Try to split by newlines and find sections
+                lines = response_text.split('\n')
+                in_explanation = False
+                in_fix = False
+                exp_lines = []
+                fix_lines = []
+                
+                for line in lines:
+                    line = line.strip()
+                    if line.upper().startswith('EXPLANATION'):
+                        in_explanation = True
+                        in_fix = False
+                        continue
+                    elif line.upper().startswith('FIX'):
+                        in_explanation = False
+                        in_fix = True
+                        continue
+                    
+                    if in_explanation and line:
+                        exp_lines.append(line)
+                    elif in_fix and line:
+                        fix_lines.append(line)
+                
+                explanation = ' '.join(exp_lines) if exp_lines else explanation
+                fix = ' '.join(fix_lines) if fix_lines else fix
+            
+            # Final fallback
+            if not explanation:
+                explanation = "This log pattern requires analysis. Please review the sample logs below."
+            if not fix:
+                fix = "Monitor this pattern for unusual frequency or error rates."
+            
+            return {
+                "explanation": explanation,
+                "fix": fix,
+                "raw_response": response_text
+            }
+            
+        except Exception as e:
+            return {
+                "explanation": f"Error generating insight: {str(e)}",
+                "fix": "Unable to generate fix due to error.",
+                "raw_response": ""
+            }

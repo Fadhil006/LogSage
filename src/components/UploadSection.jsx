@@ -28,20 +28,17 @@ const UploadSection = ({ onUpload }) => {
     setUploadStatus('Uploading file...')
     try {
       if (onUpload) {
-        setUploadStatus('Analyzing logs...')
+        setUploadStatus('Parsing with Drain3...')
         await onUpload(file)
-        setUploadStatus('Success! Redirecting...')
+        // Navigation happens in onUpload callback - no delay needed
       }
     } catch (error) {
-      console.error('Upload error:', error)
+      // Upload failed - reset state
       setUploadStatus('')
+      setIsUploading(false)
       alert(`Upload failed: ${error.message}`)
-    } finally {
-      setTimeout(() => {
-        setIsUploading(false)
-        setUploadStatus('')
-      }, 500)
     }
+    // Don't set isUploading false here - let parent component handle it
   }
 
   return (
@@ -91,10 +88,23 @@ const UploadSection = ({ onUpload }) => {
       </div>
 
       {isUploading && (
-        <div className="mt-12 flex flex-col items-center">
-          <div className="w-16 h-16 border-4 border-gold/30 border-t-olive rounded-full animate-spin"></div>
-          <p className="text-deepgreen font-semibold mt-6 text-lg">{uploadStatus || 'Analyzing your logs...'}</p>
-          <p className="text-deepgreen/60 text-sm mt-2">This may take a few moments</p>
+        <div className="mt-12 flex flex-col items-center space-y-6">
+          <div className="relative">
+            <div className="w-20 h-20 border-4 border-gold/30 border-t-olive rounded-full animate-spin"></div>
+            <div className="absolute inset-0 w-20 h-20 border-4 border-olive/20 border-b-gold rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+          </div>
+          <div className="text-center">
+            <p className="text-deepgreen font-semibold text-lg">{uploadStatus || 'Analyzing your logs with Drain3...'}</p>
+            <p className="text-deepgreen/60 text-sm mt-2">Parsing patterns and clustering logs</p>
+          </div>
+          <div className="flex items-center space-x-2 text-xs text-deepgreen/50">
+            <div className="w-2 h-2 bg-olive rounded-full animate-pulse"></div>
+            <span>Fast parsing</span>
+            <div className="w-2 h-2 bg-gold rounded-full animate-pulse" style={{ animationDelay: '0.3s' }}></div>
+            <span>Storing clusters</span>
+            <div className="w-2 h-2 bg-olive rounded-full animate-pulse" style={{ animationDelay: '0.6s' }}></div>
+            <span>Preparing dashboard</span>
+          </div>
         </div>
       )}
     </div>
