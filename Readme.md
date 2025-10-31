@@ -1,4 +1,4 @@
-# LogSage# LogSage# 🌲 LogSage# 🌲 LogSage
+# LogSage# LogSage# LogSage# 🌲 LogSage# 🌲 LogSage
 
 
 
@@ -14,7 +14,7 @@
 
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4.1.16-877C46?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 
-[![React](https://img.shields.io/badge/React-19.1.1-154001?logo=react&logoColor=white)](https://reactjs.org/)**AI-Powered Intelligent Log Analysis Platform****AI-Powered Intelligent Log Analysis Tool**
+[![React](https://img.shields.io/badge/React-19.1.1-154001?logo=react&logoColor=white)](https://reactjs.org/)**AI-Powered Intelligent Log Analysis Platform**
 
 LogSage combines the power of **Drain3 log clustering** with **Google Gemini AI** to provide intelligent, natural language insights from your system logs. Upload any log file and get instant pattern recognition, anomaly detection, and AI-powered recommendations.
 
@@ -30,7 +30,7 @@ LogSage combines the power of **Drain3 log clustering** with **Google Gemini AI*
 
 - **AI-Powered Analysis** — Google Gemini generates natural language insights and recommendations
 
-- **Smart Anomaly Detection** — Drain3 algorithm identifies unusual patterns automatically[![React](https://img.shields.io/badge/React-19.1.1-61DAFB?logo=react)](https://reactjs.org/)LogSage combines Drain3 log clustering with Google Gemini AI to provide natural language insights from your system logs.
+- **Smart Anomaly Detection** — Drain3 algorithm identifies unusual patterns automatically[![React](https://img.shields.io/badge/React-19.1.1-154001?logo=react&logoColor=white)](https://reactjs.org/)**AI-Powered Intelligent Log Analysis Platform****AI-Powered Intelligent Log Analysis Tool**
 
 - **Real-time Dashboard** — Live statistics, health scores, and visual metrics
 
@@ -38,7 +38,7 @@ LogSage combines the power of **Drain3 log clustering** with **Google Gemini AI*
 
 - **Modern UI** — Clean, Apple-inspired design with React + Tailwind CSS v4
 
-- **Lightning Fast** — Efficient parsing with FastAPI backend and Drain3 clustering[![FastAPI](https://img.shields.io/badge/FastAPI-Latest-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+- **Lightning Fast** — Efficient parsing with FastAPI backend and Drain3 clustering[![FastAPI](https://img.shields.io/badge/FastAPI-Latest-877C46?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 - **Drag & Drop Upload** — Simple file upload interface for `.log` and `.txt` files
 
@@ -46,7 +46,7 @@ LogSage combines the power of **Drain3 log clustering** with **Google Gemini AI*
 
 
 
----[![Python](https://img.shields.io/badge/Python-3.8+-3776AB?logo=python)](https://www.python.org/)---
+---[![Python](https://img.shields.io/badge/Python-3.8+-154001?logo=python&logoColor=white)](https://www.python.org/)
 
 
 
@@ -54,7 +54,7 @@ LogSage combines the power of **Drain3 log clustering** with **Google Gemini AI*
 
 
 
-### Prerequisites[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4.1.16-38B2AC?logo=tailwind-css)](https://tailwindcss.com/)
+### Prerequisites[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4.1.16-877C46?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 
 
 
@@ -62,7 +62,7 @@ LogSage combines the power of **Drain3 log clustering** with **Google Gemini AI*
 
 - **Python** 3.8 or higher  
 
-- **Gemini API Key** ([Get one free here](https://makersuite.google.com/app/apikey))- **Smart Anomaly Detection** — Drain3 algorithm identifies unusual patterns automatically## ✨ Features
+- **Gemini API Key** ([Get one free here](https://makersuite.google.com/app/apikey))- **Smart Anomaly Detection** — Drain3 algorithm identifies unusual patterns automatically[![React](https://img.shields.io/badge/React-19.1.1-61DAFB?logo=react)](https://reactjs.org/)LogSage combines Drain3 log clustering with Google Gemini AI to provide natural language insights from your system logs.
 
 
 
@@ -78,7 +78,7 @@ LogSage combines the power of **Drain3 log clustering** with **Google Gemini AI*
 
 # Edit the config file
 
-cd backend/src/custom- **Lightning Fast** — Efficient parsing with FastAPI backend and Drain3 clustering- 🤖 **AI-Powered Analysis** - Gemini AI provides natural language insights
+cd backend/src/custom- **Lightning Fast** — Efficient parsing with FastAPI backend and Drain3 clustering[![FastAPI](https://img.shields.io/badge/FastAPI-Latest-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
 
 # Open config.py and add your key:
 
@@ -86,7 +86,7 @@ GEMINI_API_KEY = "your-actual-gemini-api-key-here"- **Drag & Drop Upload** — S
 
 ```
 
-- **Flexible Architecture** — Upload-based workflow, no hardcoded file paths---- 🔍 **Smart Anomaly Detection** - Drain3 algorithm identifies unusual patterns
+- **Flexible Architecture** — Upload-based workflow, no hardcoded file paths---
 
 #### 2. Start Backend Server
 
@@ -94,7 +94,7 @@ GEMINI_API_KEY = "your-actual-gemini-api-key-here"- **Drag & Drop Upload** — S
 
 ```bash
 
-cd backend---- 📊 **Real-time Dashboard** - Live statistics and health monitoring
+cd backend---[![Python](https://img.shields.io/badge/Python-3.8+-3776AB?logo=python)](https://www.python.org/)---
 
 
 
@@ -102,7 +102,7 @@ cd backend---- 📊 **Real-time Dashboard** - Live statistics and health monitor
 
 pip install -r requirements.txt
 
-## Quick Start## ✨ Key Features- 🎯 **Pattern Recognition** - Automatic log clustering and categorization
+## Quick Start## Key Features
 
 # Start FastAPI server
 
@@ -110,7 +110,7 @@ python api.py
 
 ```
 
-### Prerequisites- 🎨 **Modern UI** - Clean, Apple-inspired design with React + Tailwind CSS
+### Prerequisites[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4.1.16-38B2AC?logo=tailwind-css)](https://tailwindcss.com/)
 
 **Backend running at:** http://localhost:8000  
 
@@ -118,7 +118,7 @@ python api.py
 
 
 
-#### 3. Start Frontend- **Node.js** 18.0 or higher- 🤖 **AI-Powered Analysis** - Google Gemini generates natural language insights and recommendations- ⚡ **Lightning Fast** - Efficient parsing with FastAPI backend
+#### 3. Start Frontend- **Node.js** 18.0 or higher- **AI-Powered Analysis** — Google Gemini generates natural language insights and recommendations
 
 
 
@@ -126,7 +126,7 @@ python api.py
 
 # From the root directory
 
-- **Gemini API Key** ([Get one free here](https://makersuite.google.com/app/apikey))- 🔍 **Smart Anomaly Detection** - Drain3 algorithm identifies unusual patterns automatically
+- **Gemini API Key** ([Get one free here](https://makersuite.google.com/app/apikey))- **Smart Anomaly Detection** — Drain3 algorithm identifies unusual patterns automatically## ✨ Features
 
 # Install Node dependencies
 
@@ -134,7 +134,7 @@ npm install
 
 
 
-# Start development server### Installation- 📊 **Real-time Dashboard** - Live statistics, health scores, and visual metrics---
+# Start development server### Installation- **Real-time Dashboard** — Live statistics, health scores, and visual metrics
 
 npm run dev
 
@@ -142,7 +142,7 @@ npm run dev
 
 
 
-**Frontend running at:** http://localhost:5174#### 1. Configure Gemini API Key- 🎯 **Intelligent Pattern Recognition** - Automatic log clustering and categorization
+**Frontend running at:** http://localhost:5174#### 1. Configure Gemini API Key- **Intelligent Pattern Recognition** — Automatic log clustering and categorizationLogSage combines the power of **Drain3 log clustering** with **Google Gemini AI** to provide intelligent, natural language insights from your system logs. Upload any log file and get instant pattern recognition, anomaly detection, and AI-powered recommendations.
 
 
 
@@ -150,7 +150,7 @@ npm run dev
 
 
 
-Navigate to **http://localhost:5174** and start uploading log files!```bash- 🎨 **Modern UI** - Clean, Apple-inspired design with React + Tailwind CSS v4## 🚀 Quick Start
+Navigate to **http://localhost:5174** and start uploading log files!```bash- **Modern UI** — Clean, Apple-inspired design with React + Tailwind CSS v4
 
 
 
@@ -158,7 +158,7 @@ Navigate to **http://localhost:5174** and start uploading log files!```bash- �
 
 
 
-## Project Structurecd log-sage-demo-main/src/custom- ⚡ **Lightning Fast** - Efficient parsing with FastAPI backend and Drain3 clustering
+## Project Structurecd backend/src/custom- **Lightning Fast** — Efficient parsing with FastAPI backend and Drain3 clustering- 🤖 **AI-Powered Analysis** - Gemini AI provides natural language insights
 
 
 
@@ -166,7 +166,7 @@ Navigate to **http://localhost:5174** and start uploading log files!```bash- �
 
 logsage/
 
-│GEMINI_API_KEY = "your-actual-gemini-api-key-here"- 📁 **Drag & Drop Upload** - Simple file upload interface for `.log` and `.txt` files### Prerequisites
+│GEMINI_API_KEY = "your-actual-gemini-api-key-here"- **Drag & Drop Upload** — Simple file upload interface for `.log` and `.txt` files
 
 ├── backend/                          # Backend Application (FastAPI)
 
@@ -174,7 +174,7 @@ logsage/
 
 │   ├── src/
 
-│   │   ├── custom/- 🔧 **Flexible Architecture** - Upload-based workflow, no hardcoded file paths- Node.js 18+
+│   │   ├── custom/- **Flexible Architecture** — Upload-based workflow, no hardcoded file paths---- 🔍 **Smart Anomaly Detection** - Drain3 algorithm identifies unusual patterns
 
 │   │   │   ├── config.py            # Configuration (API keys)
 
@@ -182,7 +182,7 @@ logsage/
 
 │   │   │   ├── llm_analyzer.py      # Gemini AI integration
 
-│   │   │   └── dlt_parser.py        # DLT format parser- Python 3.8+
+│   │   │   └── dlt_parser.py        # DLT format parser
 
 │   │   └── external/                # External dependencies
 
@@ -190,7 +190,7 @@ logsage/
 
 │   ├── other/                       # Drain3 state persistence
 
-│   └── requirements.txt             # Python dependenciescd log-sage-demo-main---- Gemini API Key ([Get one here](https://makersuite.google.com/app/apikey))
+│   └── requirements.txt             # Python dependenciescd backend---- 📊 **Real-time Dashboard** - Live statistics and health monitoring
 
 │
 
@@ -206,7 +206,7 @@ logsage/
 
 │   │   ├── LogView.jsx             # Parsed log viewer
 
-│   │   ├── AnomalyPanel.jsx        # Anomaly detection panel## 🚀 Quick Start### 1. Configure API Key
+│   │   ├── AnomalyPanel.jsx        # Anomaly detection panel## Quick Start## ✨ Key Features- 🎯 **Pattern Recognition** - Automatic log clustering and categorization
 
 │   │   └── SummaryPanel.jsx        # AI insights panel
 
@@ -214,7 +214,7 @@ logsage/
 
 │   │   └── api.js                  # Backend API service
 
-│   ├── App.jsx                     # Main applicationpython api.py```python
+│   ├── App.jsx                     # Main applicationpython api.py
 
 │   └── index.css                   # Global styles
 
@@ -222,7 +222,7 @@ logsage/
 
 ├── public/                          # Static Assets
 
-│   ├── assets/                     # Images & logos### Prerequisites# Edit: log-sage-demo-main/src/custom/config.py
+│   ├── assets/                     # Images & logos### Prerequisites- 🎨 **Modern UI** - Clean, Apple-inspired design with React + Tailwind CSS
 
 │   └── fonts/                      # Typography files
 
@@ -230,7 +230,7 @@ logsage/
 
 ├── package.json                    # Frontend dependencies
 
-├── vite.config.js                  # Vite configuration**API Docs available at:** http://localhost:8000/docsGEMINI_API_KEY = "your-gemini-api-key-here"
+├── vite.config.js                  # Vite configuration**API Docs available at:** http://localhost:8000/docs
 
 ├── tailwind.config.js              # Tailwind CSS config
 
@@ -238,7 +238,7 @@ logsage/
 
 ```
 
-#### 3. Start Frontend- **Node.js** 18.0 or higher```
+#### 3. Start Frontend- **Node.js** 18.0 or higher- 🤖 **AI-Powered Analysis** - Google Gemini generates natural language insights and recommendations- ⚡ **Lightning Fast** - Efficient parsing with FastAPI backend
 
 ---
 
@@ -250,11 +250,11 @@ logsage/
 
 ### 1. Upload Logs
 
-- Drag and drop a `.log` or `.txt` file onto the upload areacd LogSage
+- Drag and drop a `.log` or `.txt` file onto the upload area# From the root directory
 
 - Or click "Browse Files" to select from your computer
 
-- **Gemini API Key** ([Get one free here](https://makersuite.google.com/app/apikey))### 2. Start Backend
+- **Gemini API Key** ([Get one free here](https://makersuite.google.com/app/apikey))- 🔍 **Smart Anomaly Detection** - Drain3 algorithm identifies unusual patterns automatically
 
 ### 2. Automatic Analysis
 
@@ -262,7 +262,7 @@ logsage/
 
 - Gemini AI analyzes patterns and generates insights
 
-- Results displayed in secondsnpm install```bash
+- Results displayed in secondsnpm install
 
 
 
@@ -270,7 +270,7 @@ logsage/
 
 - **Stats Overview**: Total logs, patterns detected, anomalies found
 
-- **Log View**: Browse all parsed log entries with timestamps and levels# Start development server### Installationcd log-sage-demo-main
+- **Log View**: Browse all parsed log entries with timestamps and levels# Start development server### Installation- 📊 **Real-time Dashboard** - Live statistics, health scores, and visual metrics---
 
 - **Anomaly Panel**: View detected rare patterns and potential issues
 
@@ -278,7 +278,7 @@ logsage/
 
 
 
-### 4. Filter & Investigate```pip install -r requirements.txt
+### 4. Filter & Investigate```
 
 - Filter logs by level (ERROR, WARN, INFO, DEBUG)
 
@@ -286,7 +286,7 @@ logsage/
 
 - Export data for further analysis
 
-**Frontend running at:** http://localhost:5174#### 1. **Configure Gemini API Key**python api.py
+**Frontend running at:** http://localhost:5174#### 1. Configure Gemini API Key- 🎯 **Intelligent Pattern Recognition** - Automatic log clustering and categorization
 
 ---
 
@@ -294,7 +294,7 @@ logsage/
 
 ## Configuration
 
-#### 4. Open in Browser```
+#### 4. Open in Browser
 
 ### Backend Configuration
 
@@ -302,7 +302,7 @@ logsage/
 
 **File**: `backend/src/custom/config.py`
 
-Navigate to **http://localhost:5174** and start uploading log files!```bash🌐 Backend runs on: **http://localhost:8000**
+Navigate to **http://localhost:5174** and start uploading log files!```bash- 🎨 **Modern UI** - Clean, Apple-inspired design with React + Tailwind CSS v4## 🚀 Quick Start
 
 ```python
 
@@ -318,7 +318,7 @@ RARE_PATTERN_THRESHOLD = 2                    # Min count for normal patterns
 
 FREQUENCY_THRESHOLD = 0.05                    # 5% frequency threshold
 
-MAX_CHILD_NODES = 100                         # Drain3 tree depth## Project Structurecd log-sage-demo-main/src/custom### 3. Start Frontend
+MAX_CHILD_NODES = 100                         # Drain3 tree depth## Project Structurecd log-sage-demo-main/src/custom- ⚡ **Lightning Fast** - Efficient parsing with FastAPI backend and Drain3 clustering
 
 ```
 
@@ -326,39 +326,400 @@ MAX_CHILD_NODES = 100                         # Drain3 tree depth## Project Stru
 
 ### Frontend Configuration
 
-```# Open config.py and add your key:```bash
+```# Open config.py and add your key:
 
 **File**: `src/services/api.js`
 
-Logsage-Acsia/
+logsage/
 
 ```javascript
 
-const API_BASE_URL = 'http://localhost:8000';  // Backend URL│GEMINI_API_KEY = "your-actual-gemini-api-key-here"cd LogSage
+const API_BASE_URL = 'http://localhost:8000';  // Backend URL│GEMINI_API_KEY = "your-actual-gemini-api-key-here"- 📁 **Drag & Drop Upload** - Simple file upload interface for `.log` and `.txt` files### Prerequisites
 
 ```
 
-├── LogSage/                          # Frontend Application
+├── backend/                          # Backend Application (FastAPI)
 
 ### CORS Configuration
 
-│   ├── src/```npm install
+│   ├── api.py                       # FastAPI server & endpoints```
 
 **File**: `backend/api.py`
 
-│   │   ├── components/               # React UI Components
+│   ├── src/
 
 ```python
 
-origins = [│   │   │   ├── Header.jsx           # Navigation headernpm run dev
+origins = [│   │   ├── custom/- 🔧 **Flexible Architecture** - Upload-based workflow, no hardcoded file paths- Node.js 18+
 
     "http://localhost:5173",
 
-    "http://localhost:5174",│   │   │   ├── UploadSection.jsx    # File upload interface
+    "http://localhost:5174",│   │   │   ├── config.py            # Configuration (API keys)
 
     "http://localhost:3000",
 
-]│   │   │   ├── Dashboard.jsx        # Main dashboard view#### 2. **Start Backend Server**```
+]│   │   │   ├── enhanced_parser.py   # Main log parser (Drain3)#### 2. Start Backend Server
+
+```
+
+│   │   │   ├── llm_analyzer.py      # Gemini AI integration
+
+---
+
+│   │   │   └── dlt_parser.py        # DLT format parser- Python 3.8+
+
+## API Endpoints
+
+│   │   └── external/                # External dependencies
+
+| Method | Endpoint          | Description                          |
+
+|--------|-------------------|--------------------------------------|│   ├── data/                        # Sample log files (optional)```bash
+
+| GET    | `/api/health`     | Check API status & Gemini config    |
+
+| POST   | `/api/upload`     | Upload & analyze log files          |│   ├── other/                       # Drain3 state persistence
+
+| GET    | `/api/logs`       | Retrieve parsed log entries         |
+
+| GET    | `/api/anomalies`  | Get detected anomalies              |│   └── requirements.txt             # Python dependenciescd log-sage-demo-main---- Gemini API Key ([Get one here](https://makersuite.google.com/app/apikey))
+
+| GET    | `/api/summary`    | Get AI-generated summary            |
+
+│
+
+### Example: Upload Logs
+
+├── src/                             # Frontend Source
+
+```bash
+
+curl -X POST http://localhost:8000/api/upload \│   ├── components/                  # React UI Components
+
+  -F "file=@/path/to/your/logfile.txt"
+
+```│   │   ├── Header.jsx              # Navigation header# Install Python dependencies
+
+
+
+### Example Response│   │   ├── UploadSection.jsx       # File upload interface
+
+
+
+```json│   │   ├── Dashboard.jsx           # Main dashboard viewpip install -r requirements.txt
+
+{
+
+  "stats": {│   │   ├── LogView.jsx             # Parsed log viewer
+
+    "total_logs": 245,
+
+    "pattern_count": 18,│   │   ├── AnomalyPanel.jsx        # Anomaly detection panel## 🚀 Quick Start### 1. Configure API Key
+
+    "anomaly_count": 3,
+
+    "health_score": 94│   │   └── SummaryPanel.jsx        # AI insights panel
+
+  },
+
+  "anomalies": [│   ├── services/# Start FastAPI server
+
+    {
+
+      "pattern": "ERROR Failed to connect to database",│   │   └── api.js                  # Backend API service
+
+      "count": 2,
+
+      "severity": "high"│   ├── App.jsx                     # Main applicationpython api.py```python
+
+    }
+
+  ],│   └── index.css                   # Global styles
+
+  "summary": "Your system is mostly healthy with 3 anomalies detected...",
+
+  "logs": [...]│```
+
+}
+
+```├── public/                          # Static Assets
+
+
+
+Full interactive API documentation available at **http://localhost:8000/docs** when the backend is running.│   ├── assets/                     # Images & logos### Prerequisites# Edit: log-sage-demo-main/src/custom/config.py
+
+
+
+---│   └── fonts/                      # Typography files
+
+
+
+## Tech Stack│**Backend running at:** http://localhost:8000  
+
+
+
+### Frontend├── package.json                    # Frontend dependencies
+
+- **React** 19.1.1 — UI library
+
+- **Vite** 7.1.7 — Build tool & dev server├── vite.config.js                  # Vite configuration**API Docs available at:** http://localhost:8000/docsGEMINI_API_KEY = "your-gemini-api-key-here"
+
+- **Tailwind CSS** v4.1.16 — Utility-first CSS
+
+- **Lucide React** — Icon library├── tailwind.config.js              # Tailwind CSS config
+
+
+
+### Backend└── README.md                       # This file
+
+- **FastAPI** — Modern Python web framework
+
+- **Uvicorn** — ASGI server with auto-reload```
+
+- **Drain3** — Log clustering & pattern extraction
+
+- **Google Generative AI** — Gemini API integration#### 3. Start Frontend- **Node.js** 18.0 or higher```
+
+- **Python-multipart** — File upload handling
+
+---
+
+### Analysis
+
+- **Drain3 Algorithm** — Efficient log parsing and clustering
+
+- **Gemini 1.5 Flash** — Natural language insights
+
+- **Pattern Recognition** — Frequency-based anomaly detection## How to Use
+
+
+
+---```bash- **Python** 3.8 or higher  
+
+
+
+## Troubleshooting### 1. Upload Logs
+
+
+
+### Backend Won't Start- Drag and drop a `.log` or `.txt` file onto the upload areacd LogSage
+
+
+
+**Problem**: `ModuleNotFoundError` or dependency issues- Or click "Browse Files" to select from your computer
+
+
+
+**Solution**:- **Gemini API Key** ([Get one free here](https://makersuite.google.com/app/apikey))### 2. Start Backend
+
+```bash
+
+cd backend### 2. Automatic Analysis
+
+pip install -r requirements.txt --upgrade
+
+python api.py- Drain3 parses and clusters log patterns# Install Node dependencies
+
+```
+
+- Gemini AI analyzes patterns and generates insights
+
+**Problem**: Port 8000 already in use
+
+- Results displayed in secondsnpm install```bash
+
+**Solution**:
+
+```bash
+
+# Find and kill the process using port 8000
+
+netstat -ano | findstr :8000### 3. Explore Dashboard
+
+taskkill /PID <process_id> /F
+
+```- **Stats Overview**: Total logs, patterns detected, anomalies found
+
+
+
+### Frontend Connection Issues- **Log View**: Browse all parsed log entries with timestamps and levels# Start development server### Installationcd log-sage-demo-main
+
+
+
+**Problem**: "Failed to fetch" or CORS errors- **Anomaly Panel**: View detected rare patterns and potential issues
+
+
+
+**Solution**:- **AI Summary**: Get natural language insights and recommendationsnpm run dev
+
+1. Ensure backend is running on port 8000
+
+2. Check CORS settings in `backend/api.py`
+
+3. Verify `API_BASE_URL` in `src/services/api.js`
+
+4. Clear browser cache and reload### 4. Filter & Investigate```pip install -r requirements.txt
+
+
+
+### No AI Insights Generated- Filter logs by level (ERROR, WARN, INFO, DEBUG)
+
+
+
+**Problem**: Empty AI summary or errors in backend logs- Review anomaly patterns
+
+
+
+**Solution**:- Export data for further analysis
+
+1. Add valid Gemini API key to `backend/src/custom/config.py`
+
+2. Test key at [Google AI Studio](https://makersuite.google.com/app/apikey)**Frontend running at:** http://localhost:5174#### 1. **Configure Gemini API Key**python api.py
+
+3. Check backend terminal for detailed error messages
+
+4. Ensure `use_llm=True` in parser initialization (default)---
+
+
+
+### Upload Fails
+
+
+
+**Problem**: 500 Internal Server Error on upload## Configuration
+
+
+
+**Solution**:#### 4. Open in Browser```
+
+1. Check file format (must be `.log` or `.txt`)
+
+2. Ensure file size is reasonable (<10MB recommended)### Backend Configuration
+
+3. Create `other/` directory in `backend/`
+
+4. Check backend terminal for detailed stack trace
+
+
+
+---**File**: `backend/src/custom/config.py`
+
+
+
+## DevelopmentNavigate to **http://localhost:5174** and start uploading log files!```bash🌐 Backend runs on: **http://localhost:8000**
+
+
+
+### Run in Development Mode```python
+
+
+
+**Terminal 1** (Backend with auto-reload):# API Keys
+
+```bash
+
+cd backendGEMINI_API_KEY = "your-gemini-api-key"       # Required for AI insights
+
+python api.py
+
+```---# Edit the config file
+
+
+
+**Terminal 2** (Frontend with HMR - from root):# Analysis Parameters
+
+```bash
+
+npm run devRARE_PATTERN_THRESHOLD = 2                    # Min count for normal patterns
+
+```
+
+FREQUENCY_THRESHOLD = 0.05                    # 5% frequency threshold
+
+### Code Structure
+
+MAX_CHILD_NODES = 100                         # Drain3 tree depth## Project Structurecd log-sage-demo-main/src/custom### 3. Start Frontend
+
+- **Frontend State**: React `useState` for `analysisData` and `apiStatus`
+
+- **API Communication**: Centralized in `src/services/api.js````
+
+- **Backend Processing**: Upload → Save temp file → Drain3 parse → Gemini analysis → JSON response
+
+- **Error Handling**: Try-catch blocks with user-friendly messages
+
+
+
+---### Frontend Configuration
+
+
+
+## Contributing```# Open config.py and add your key:```bash
+
+
+
+We welcome contributions! Here's how to get started:**File**: `src/services/api.js`
+
+
+
+1. **Fork the repository**Logsage-Acsia/
+
+2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
+
+3. **Make your changes** and test thoroughly```javascript
+
+4. **Commit your changes**: `git commit -m 'Add amazing feature'`
+
+5. **Push to branch**: `git push origin feature/amazing-feature`const API_BASE_URL = 'http://localhost:8000';  // Backend URL│GEMINI_API_KEY = "your-actual-gemini-api-key-here"cd LogSage
+
+6. **Open a Pull Request**
+
+```
+
+---
+
+├── LogSage/                          # Frontend Application
+
+## License
+
+### CORS Configuration
+
+This project is licensed under the **MIT License**.
+
+│   ├── src/```npm install
+
+---
+
+**File**: `backend/api.py`
+
+## Acknowledgments
+
+│   │   ├── components/               # React UI Components
+
+- **[Drain3](https://github.com/logpai/Drain3)** — Efficient log parsing algorithm by IBM Research
+
+- **[Google Gemini](https://ai.google.dev/)** — AI-powered natural language insights```python
+
+- **[FastAPI](https://fastapi.tiangolo.com/)** — Modern, fast Python web framework
+
+- **[React](https://react.dev/)** — Declarative UI libraryorigins = [│   │   │   ├── Header.jsx           # Navigation headernpm run dev
+
+- **[Vite](https://vite.dev/)** — Next generation frontend tooling
+
+- **[Tailwind CSS](https://tailwindcss.com/)** — Utility-first CSS framework    "http://localhost:5173",
+
+
+
+---    "http://localhost:5174",│   │   │   ├── UploadSection.jsx    # File upload interface
+
+
+
+**Made with care by the LogSage Team**    "http://localhost:3000",
+
+
+
+Star us on GitHub if you find this useful!]│   │   │   ├── Dashboard.jsx        # Main dashboard view#### 2. **Start Backend Server**```
+
 
 ```
 
