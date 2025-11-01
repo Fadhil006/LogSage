@@ -90,8 +90,8 @@ const LogView = ({ logs: apiLogs }) => {
               key={level}
               onClick={() => setFilter(level)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 font-heading ${filter === level
-                  ? 'bg-olive text-offwhite shadow-md'
-                  : 'bg-white text-deepgreen hover:bg-deepgreen/5'
+                ? 'bg-olive text-offwhite shadow-md'
+                : 'bg-white text-deepgreen hover:bg-deepgreen/5'
                 }`}
             >
               {level.charAt(0).toUpperCase() + level.slice(1)}
@@ -108,6 +108,17 @@ const LogView = ({ logs: apiLogs }) => {
               <span className={`px-2 py-0.5 rounded-full text-xs font-semibold font-heading ${getLogLevelStyle(log.level)}`}>
                 {log.level}
               </span>
+              {/* Show ECU and App ID for DLT logs */}
+              {log.ecu && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-olive/10 text-olive border border-olive/20" title="ECU">
+                  {log.ecu}
+                </span>
+              )}
+              {log.app_id && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-gold/10 text-gold border border-gold/20" title="Application ID">
+                  {log.app_id}
+                </span>
+              )}
               <span className="text-deepgreen flex-1">{log.message}</span>
               {log.cluster_id && (
                 <button

@@ -8,9 +8,9 @@ import os
 
 sys.path.append(str(Path(__file__).parent / "src"))
 
-from src.custom.enhanced_parser import EnhancedLogParser
-from src.custom.config import GEMINI_API_KEY
-from src.custom.chroma_service import get_chroma_service
+from src.enhanced_parser import EnhancedLogParser
+from src.config import GEMINI_API_KEY
+from src.chroma_service import get_chroma_service
 
 app = FastAPI(title="LogSage API", version="1.0.0")
 
@@ -92,16 +92,44 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
             temp_path = temp_file.name
         
         # Auto-detect format and use appropriate parser
-        from src.custom.format_detector import get_parser_for_file, is_dlt_format
+        from src.format_detector import get_parser_for_file, is_dlt_format
         
-        is_dlt, format_type = is_dlt_format(temp_path)
-        parser, detected_format = get_parser_for_file(temp_path, use_llm=False)
+        # Check filename first for "dlt" indicator (works for .txt, .log, .csv)
+        filename_lower = file.filename.lower()
+        if 'dlt' in filename_lower:
+            print(f"🔍 Detected 'dlt' in filename: {file.filename}")
+            # Do content-based detection to determine exact format
+            is_dlt, format_type = is_dlt_format(temp_path)
+            if is_dlt:
+                print(f"   ✓ Confirmed DLT format: {format_type}")
+            else:
+                print(f"   ℹ No DLT structure detected, treating as DLT anyway based on filename")
+                is_dlt = True
+                format_type = "dlt_csv"  # Default assumption
+            from src.dlt_parser import DLTLogParser
+            parser = DLTLogParser(use_llm=False)
+            detected_format = format_type
+        else:
+            is_dlt, format_type = is_dlt_format(temp_path)
+            parser, detected_format = get_parser_for_file(temp_path, use_llm=False)
         
         # Parse based on detected format
         if is_dlt and format_type.startswith('dlt'):
             parser.parse_dlt_logs(temp_path)
         else:
             parser.parse_logs(temp_path)
+        
+        # Check if parsing was successful
+        if parser.total_lines == 0:
+            os.unlink(temp_path)
+            raise HTTPException(
+                status_code=400, 
+                detail="No log lines could be parsed. Please check:\n"
+                       "- For DLT files: Ensure CSV has columns: Timestamp, Index, ECU, Application ID, Log Message\n"
+                       "- For text logs: Ensure file contains readable log entries\n"
+                       "- File might be empty or in unsupported format"
+            )
+        
         analysis = parser.analyze_patterns()
         
         # Store parser in memory so we can analyze later
@@ -157,25 +185,119 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
                 frequent_patterns.append(pattern_data)
         
         parsed_logs = []
-        sample_lines = content.decode('utf-8', errors='ignore').split('\n')[:100]
-        for i, line in enumerate(sample_lines):
-            if line.strip():
-                parts = line.strip().split()
-                timestamp = parts[0] if parts else ""
-                level = "INFO"
-                if "ERROR" in line.upper():
-                    level = "ERROR"
-                elif "WARN" in line.upper():
-                    level = "WARN"
-                elif "DEBUG" in line.upper():
-                    level = "DEBUG"
+        
+        # Handle DLT logs differently - parse structure for display
+        if hasattr(parser, 'dlt_metadata'):
+            # DLT format - parse based on detected delimiter
+            import csv
+            from io import StringIO
+            
+            content_str = content.decode('utf-8', errors='ignore')
+            lines = content_str.split('\n')[:100]
+            
+            # Detect delimiter from first line
+            if lines and '||' in lines[0]:
+                # Custom delimiter format
+                for i, line in enumerate(lines):
+                    if not line.strip():
+                        continue
+                    
+                    parts = [p.strip() for p in line.split('||')]
+                    if len(parts) >= 5:
+                        timestamp = parts[0]
+                        ecu = parts[2]
+                        app_id = parts[3]
+                        message = '||'.join(parts[4:])
+                        
+                        # Determine level from message content
+                        level = "INFO"
+                        message_upper = message.upper()
+                        if "ERROR" in message_upper or "CRITICAL" in message_upper or "FATAL" in message_upper:
+                            level = "ERROR"
+                        elif "WARN" in message_upper or "WARNING" in message_upper:
+                            level = "WARN"
+                        elif "DEBUG" in message_upper:
+                            level = "DEBUG"
+                        
+                        # Find the cluster_id for this log line
+                        cluster_id = None
+                        for cid, log_lines in parser.log_lines_by_cluster.items():
+                            if message in log_lines:
+                                cluster_id = cid
+                                break
+                        
+                        parsed_logs.append({
+                            "id": i + 1,
+                            "timestamp": timestamp,
+                            "level": level,
+                            "message": message,
+                            "cluster_id": cluster_id,
+                            "ecu": ecu,
+                            "app_id": app_id
+                        })
+            else:
+                # CSV format with headers
+                csv_reader = csv.DictReader(StringIO(content_str))
                 
-                # Find the cluster_id for this log line
-                cluster_id = None
-                for cid, log_lines in parser.log_lines_by_cluster.items():
-                    if line.strip() in log_lines:
-                        cluster_id = cid
+                for i, row in enumerate(csv_reader):
+                    if i >= 100:  # Limit to first 100 logs
                         break
+                    
+                    timestamp = row.get('Timestamp', row.get('timestamp', row.get('Time', '')))
+                    message = row.get('Log Message', row.get('message', row.get('Message', row.get('Payload', ''))))
+                    ecu = row.get('ECU', row.get('ecu', ''))
+                    app_id = row.get('Application ID', row.get('application_id', row.get('APID', '')))
+                    
+                    if not message:
+                        continue
+                    
+                    # Determine level from message content
+                    level = "INFO"
+                    message_upper = message.upper()
+                    if "ERROR" in message_upper or "CRITICAL" in message_upper or "FATAL" in message_upper:
+                        level = "ERROR"
+                    elif "WARN" in message_upper or "WARNING" in message_upper:
+                        level = "WARN"
+                    elif "DEBUG" in message_upper:
+                        level = "DEBUG"
+                    
+                    # Find the cluster_id for this log line
+                    cluster_id = None
+                    for cid, log_lines in parser.log_lines_by_cluster.items():
+                        if message in log_lines:
+                            cluster_id = cid
+                            break
+                    
+                    parsed_logs.append({
+                        "id": i + 1,
+                        "timestamp": timestamp,
+                        "level": level,
+                        "message": message,
+                        "cluster_id": cluster_id,
+                        "ecu": ecu,
+                        "app_id": app_id
+                    })
+        else:
+            # Standard text logs - original parsing logic
+            sample_lines = content.decode('utf-8', errors='ignore').split('\n')[:100]
+            for i, line in enumerate(sample_lines):
+                if line.strip():
+                    parts = line.strip().split()
+                    timestamp = parts[0] if parts else ""
+                    level = "INFO"
+                    if "ERROR" in line.upper():
+                        level = "ERROR"
+                    elif "WARN" in line.upper():
+                        level = "WARN"
+                    elif "DEBUG" in line.upper():
+                        level = "DEBUG"
+                    
+                    # Find the cluster_id for this log line
+                    cluster_id = None
+                    for cid, log_lines in parser.log_lines_by_cluster.items():
+                        if line.strip() in log_lines:
+                            cluster_id = cid
+                            break
                 
                 parsed_logs.append({
                     "id": i + 1,
@@ -375,7 +497,7 @@ async def get_cluster_insight(cluster_id: str):
             )
         
         # Generate AI insight using Gemini
-        from src.custom.llm_analyzer import LLMLogAnalyzer
+        from src.llm_analyzer import LLMLogAnalyzer
         llm_analyzer = LLMLogAnalyzer()
         
         template = cluster.get_template()

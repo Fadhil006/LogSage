@@ -3,31 +3,31 @@ import React from 'react';
 const AnomalyPanel = ({ anomalies: apiAnomalies }) => {
   // Default demo anomalies if none provided from API
   const defaultAnomalies = [
-    { 
-      id: 1, 
-      severity: 'High', 
+    {
+      id: 1,
+      severity: 'High',
       template: 'High Error Rate - 503 errors spiked in last 5 minutes',
       count: 127
     },
-    { 
-      id: 2, 
-      severity: 'Medium', 
+    {
+      id: 2,
+      severity: 'Medium',
       template: 'Unusual Log Pattern - Unexpected token sequence detected',
       count: 34
     },
-    { 
-      id: 3, 
-      severity: 'Low', 
+    {
+      id: 3,
+      severity: 'Low',
       template: 'Memory Usage Alert - Gradual increase in memory consumption',
       count: 8
     },
   ];
-  
+
   const anomalies = apiAnomalies && apiAnomalies.length > 0 ? apiAnomalies : defaultAnomalies;
 
   const getSeverityColor = (severity) => {
     const sev = severity?.toLowerCase() || '';
-    switch(sev) {
+    switch (sev) {
       case 'high': return 'border-red-500 bg-red-50';
       case 'medium': return 'border-yellow-500 bg-yellow-50';
       case 'low': return 'border-blue-500 bg-blue-50';
@@ -50,10 +50,10 @@ const AnomalyPanel = ({ anomalies: apiAnomalies }) => {
           {anomalies.length} Active
         </span>
       </div>
-      
+
       <div className="space-y-4">
         {anomalies.map((anomaly) => (
-          <div 
+          <div
             key={anomaly.id}
             className={`rounded-[1.25rem] p-4 border-l-4 transition-all duration-200 hover:scale-[1.02] cursor-pointer ${getSeverityColor(anomaly.severity)}`}
           >
@@ -71,6 +71,19 @@ const AnomalyPanel = ({ anomalies: apiAnomalies }) => {
                     <>
                       <span>•</span>
                       <span>{anomaly.frequency}% of logs</span>
+                    </>
+                  )}
+                  {/* Show DLT metadata if available */}
+                  {anomaly.ecus && anomaly.ecus.length > 0 && (
+                    <>
+                      <span>•</span>
+                      <span className="font-semibold text-olive">ECUs: {anomaly.ecus.join(', ')}</span>
+                    </>
+                  )}
+                  {anomaly.app_ids && anomaly.app_ids.length > 0 && (
+                    <>
+                      <span>•</span>
+                      <span className="font-semibold text-gold">Apps: {anomaly.app_ids.join(', ')}</span>
                     </>
                   )}
                 </div>

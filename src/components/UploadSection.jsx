@@ -43,10 +43,7 @@ const UploadSection = ({ onUpload }) => {
 
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 sm:px-6 lg:px-12">
-      <h2 className="text-5xl sm:text-6xl font-bold text-deepgreen mb-4 font-heading">Upload Your Logs</h2>
-      <p className="text-deepgreen/70 text-lg mb-12 max-w-2xl text-center">
-        Drop your log files here and let AI analyze them for patterns, anomalies, and insights.
-      </p>
+      <h2 className="text-5xl sm:text-6xl font-bold text-deepgreen mb-12 font-heading">Upload Your Logs</h2>
 
       <div
         className={`w-full max-w-3xl border-2 border-dashed rounded-[1.25rem] p-16 text-center transition-all duration-300 ${isDragging
