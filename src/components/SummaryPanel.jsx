@@ -1,7 +1,7 @@
 import React from 'react';
 
 const SummaryPanel = ({ summary }) => {
-  const defaultSummary = '� Click on the lightbulb icons in the Parsed Logs section below to get AI-powered insights for specific log patterns using Gemini.'
+  const defaultSummary = 'Use the Anomaly Detection panel to analyze root causes of unusual log patterns. The system uses Isolation Forest ML and AI-powered analysis stored in ChromaDB for fast retrieval.'
   
   const displaySummary = summary || defaultSummary
   

@@ -30,7 +30,6 @@ class EnhancedLogParser:
             self.llm_analyzer = LLMLogAnalyzer()
             self.chroma_service = get_chroma_service()
         
-        # Initialize data cleaner (disabled by default to preserve original log format)
         self.enable_cleaning = enable_cleaning
         if enable_cleaning:
             self.data_cleaner = LogDataCleaner()
@@ -44,20 +43,17 @@ class EnhancedLogParser:
     def parse_logs(self, log_file):
         print("=== Starting Log Parsing with Drain3 ===\n")
         
-        # Data cleaning step (optional but recommended)
         if self.enable_cleaning:
             print("[CLEANING] Starting data cleaning...")
             import tempfile
             temp_cleaned = tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.log')
             temp_cleaned.close()
             
-            # Clean the data
             _, self.cleaning_stats = self.data_cleaner.clean_log_file(
                 log_file,
                 output_path=temp_cleaned.name
             )
             
-            # Use cleaned file for parsing
             log_file = temp_cleaned.name
             print(f"[CLEANING] Complete! {self.cleaning_stats['cleaned_lines']} lines ready for parsing\n")
         
@@ -216,7 +212,6 @@ class EnhancedLogParser:
         AI insights will be generated on-demand when user clicks lightbulb icon.
         """
         
-        # Always get chroma service for storage
         chroma_service = get_chroma_service()
         
         print("\n" + "=" * 80)
@@ -236,8 +231,6 @@ class EnhancedLogParser:
             template = cluster.get_template()
             sample_logs = self.log_lines_by_cluster.get(int(cluster_id), [])[:5]
             
-            # Store basic cluster info WITHOUT generating Gemini insights
-            # This is fast and just stores the raw data
             try:
                 success = chroma_service.store_cluster_insight(
                     cluster_id=cluster_id,
@@ -293,7 +286,6 @@ class EnhancedLogParser:
         for cluster in clusters_sorted:
             cluster_id = str(cluster.cluster_id)
             
-            # Check if insight already analyzed
             existing = self.chroma_service.get_cluster_insight(cluster_id)
             if existing and existing.get("natural_language_explanation") != "[Not yet analyzed - Click AI Summarize button]":
                 print(f"[SKIP] Cluster {cluster_id} already analyzed")
@@ -306,12 +298,10 @@ class EnhancedLogParser:
             print(f"[ANALYZING] Cluster {cluster_id} - {template[:60]}...")
             
             try:
-                # Generate insight using Gemini
                 insight = self.llm_analyzer.generate_cluster_insight(
                     template, sample_logs, cluster_id
                 )
                 
-                # Update in ChromaDB with real AI insights
                 success = self.chroma_service.store_cluster_insight(
                     cluster_id=cluster_id,
                     cluster_template=template,
@@ -374,13 +364,9 @@ class EnhancedLogParser:
 
 
 if __name__ == "__main__":
-    # Initialize parser
     parser = EnhancedLogParser(use_llm=True)
     
-    # Optional: Pre-clustering analysis
     print("=" * 80)
-    # This is for standalone testing only
-    # When used via API, files are uploaded through the frontend
     print("=" * 80)
     print("NOTE: This parser is designed to be used via the FastAPI backend.")
     print("Upload log files through the web interface at http://localhost:5174")
@@ -388,22 +374,17 @@ if __name__ == "__main__":
     print("\nTo test standalone, provide a log file path as argument:")
     print("  python -m src.custom.enhanced_parser /path/to/your/logfile.txt")
     
-    # Check if a file path was provided as command line argument
     if len(sys.argv) > 1:
         log_file_path = sys.argv[1]
         print(f"\nProcessing log file: {log_file_path}\n")
         
-        # Parse logs with Drain3
         parser.parse_logs(log_file_path)
         
-        # Analyze patterns
         parser.analyze_patterns()
         
-        # Post-clustering enhancement
         if parser.use_llm:
             refined_clusters = parser.post_clustering_enhancement()
         
-        # Export structured data
         from pathlib import Path
         project_root = Path(__file__).parent.parent.parent
         parser.export_structured_logs(str(project_root / "other" / "structured_logs.json"))

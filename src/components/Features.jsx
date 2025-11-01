@@ -9,7 +9,7 @@ const Features = () => {
         </svg>
       ),
       title: "AI-Powered Parsing",
-      description: "Advanced Drain3 algorithm automatically structures unstructured logs, intelligently detecting patterns and templates without manual configuration or rules."
+      description: "Advanced Drain3 algorithm with DLT format support automatically structures logs, detecting patterns and templates without manual rules."
     },
     {
       icon: (
@@ -17,17 +17,35 @@ const Features = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
       ),
-      title: "Smart Anomaly Detection",
-      description: "Intelligent real-time anomaly detection identifies unusual patterns, errors, and suspicious activities instantly, enabling proactive system monitoring."
+      title: "ML Anomaly Detection",
+      description: "Isolation Forest ML model with 5-feature analysis detects anomalies using frequency, cluster size, variability, and error patterns for precise identification."
     },
     {
       icon: (
         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
         </svg>
       ),
-      title: "Natural Language Insights",
-      description: "Powered by Gemini AI, generate clear, human-readable summaries and actionable recommendations from complex log data effortlessly."
+      title: "Root Cause Analysis",
+      description: "Gemini-powered RCA with code location extraction pinpoints exact file:line:function causing errors, with ChromaDB caching for instant retrieval."
+    },
+    {
+      icon: (
+        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+        </svg>
+      ),
+      title: "Vector Memory (ChromaDB)",
+      description: "Persistent incident memory stores RCA results with embeddings, enabling similar incident retrieval and historical learning for faster diagnosis."
+    },
+    {
+      icon: (
+        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      ),
+      title: "Multi-Factor Health Score",
+      description: "Weighted scoring system analyzing critical errors (-50%), errors (-30%), anomalies (-15%), and warnings (-5%) for accurate system health assessment."
     },
     {
       icon: (
@@ -35,26 +53,8 @@ const Features = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
       ),
-      title: "Lightning Fast Processing",
-      description: "Process thousands of log entries in seconds using highly optimized algorithms and efficient data structures for enterprise-scale performance."
-    },
-    {
-      icon: (
-        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
-        </svg>
-      ),
-      title: "Visual Analytics",
-      description: "Comprehensive interactive dashboards and visualizations provide immediate insights into trends, patterns, and overall system health metrics."
-    },
-    {
-      icon: (
-        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      ),
-      title: "Secure & Private",
-      description: "Your log data remains on your infrastructure. All processing occurs locally with no external data storage, ensuring complete privacy and security."
+      title: "Universal Log Format",
+      description: "Supports DLT automotive logs, standard text logs, JSON logs, and syslog with auto-detection and normalization for seamless multi-format processing."
     }
   ]
 

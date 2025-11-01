@@ -61,13 +61,13 @@ const Docs = () => {
                   <h3 className="text-xl font-bold text-deepgreen mb-3 font-heading flex items-center transition-colors duration-300">
                     <span className="w-8 h-8 bg-olive/10 rounded-lg flex items-center justify-center mr-3 transition-colors duration-300">
                       <svg className="w-5 h-5 text-olive transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                       </svg>
                     </span>
-                    AI-Powered Insights
+                    Root Cause Analysis
                   </h3>
                   <p className="text-deepgreen/70 transition-colors duration-300">
-                    Click the lightbulb icon on any log pattern to get Gemini AI analysis. The AI provides natural language explanations, identifies root causes, and suggests solutions - all cached for instant access.
+                    Click "Analyze Root Cause" on anomalies to trigger ML-powered RCA. Extracts exact code locations (file:line:function) using regex patterns, searches similar incidents in ChromaDB, and generates AI diagnosis with confidence scores.
                   </p>
                 </div>
 
@@ -78,10 +78,10 @@ const Docs = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                       </svg>
                     </span>
-                    Smart Anomaly Detection
+                    ML Anomaly Detection
                   </h3>
                   <p className="text-deepgreen/70 transition-colors duration-300">
-                    Drain3 algorithm automatically identifies rare events and unusual patterns. Anomalies are ranked by severity and frequency, helping you focus on the most critical issues first.
+                    Isolation Forest model analyzes 5 features: frequency, cluster size, template length, wildcard count, and error keywords. Hybrid approach combines ML predictions with heuristics (rare patterns, error keywords, small clusters) for maximum sensitivity.
                   </p>
                 </div>
 
@@ -144,15 +144,27 @@ const Docs = () => {
                   <div className="space-y-3">
                     <div className="bg-deepgreen/5 rounded-lg p-4 transition-colors duration-300">
                       <code className="text-olive font-mono text-sm transition-colors duration-300">POST /api/upload</code>
-                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Upload and analyze log files (returns stats, anomalies, parsed logs)</p>
+                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Upload and parse logs with Drain3 + Isolation Forest anomaly detection (DLT format supported)</p>
+                    </div>
+                    <div className="bg-deepgreen/5 rounded-lg p-4 transition-colors duration-300">
+                      <code className="text-olive font-mono text-sm transition-colors duration-300">POST /api/analyze-rca</code>
+                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Root Cause Analysis with code location extraction, vector similarity search, and Gemini AI diagnosis</p>
+                    </div>
+                    <div className="bg-deepgreen/5 rounded-lg p-4 transition-colors duration-300">
+                      <code className="text-olive font-mono text-sm transition-colors duration-300">GET /api/rca-history</code>
+                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Retrieve historical RCA results from ChromaDB incident memory with pagination</p>
                     </div>
                     <div className="bg-deepgreen/5 rounded-lg p-4 transition-colors duration-300">
                       <code className="text-olive font-mono text-sm transition-colors duration-300">POST /api/analyze-clusters</code>
-                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Generate AI insights for log clusters using Gemini</p>
+                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Generate AI insights for all log clusters using Gemini with ChromaDB caching</p>
+                    </div>
+                    <div className="bg-deepgreen/5 rounded-lg p-4 transition-colors duration-300">
+                      <code className="text-olive font-mono text-sm transition-colors duration-300">POST /api/insight/:cluster_id</code>
+                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Get AI insight for specific cluster (cached retrieval or on-demand generation)</p>
                     </div>
                     <div className="bg-deepgreen/5 rounded-lg p-4 transition-colors duration-300">
                       <code className="text-olive font-mono text-sm transition-colors duration-300">GET /api/health</code>
-                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Check API health and Gemini configuration status</p>
+                      <p className="text-deepgreen/70 text-sm mt-2 transition-colors duration-300">Check API health, Gemini configuration, and ChromaDB status</p>
                     </div>
                   </div>
                 </div>

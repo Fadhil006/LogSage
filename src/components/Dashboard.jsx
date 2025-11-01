@@ -165,7 +165,7 @@ const Dashboard = ({ analysisData, onNavigate }) => {
 
         <div className="space-y-6">
           <SummaryPanel summary={aiSummary} />
-          <AnomalyPanel anomalies={anomalies} />
+          <AnomalyPanel anomalies={anomalies} totalLogs={stats.total_logs} />
           <LogView logs={logs} />
         </div>
 

@@ -23,11 +23,9 @@ class ChromaLogInsightsService:
         self.client = None
         self.collection = None
         
-        # Ensure the directory exists
         os.makedirs(persist_directory, exist_ok=True)
         
         try:
-            # Initialize ChromaDB client with persistence
             self.client = chromadb.PersistentClient(
                 path=persist_directory,
                 settings=Settings(
@@ -36,16 +34,14 @@ class ChromaLogInsightsService:
                 )
             )
             
-            # Get or create collection for log insights
             self.collection = self.client.get_or_create_collection(
                 name="log_cluster_insights",
                 metadata={"description": "AI-generated insights for log clusters"}
             )
-            print("✅ ChromaDB initialized successfully")
+            print("ChromaDB initialized successfully")
         except Exception as e:
-            print(f"⚠️  ChromaDB initialization failed: {e}")
-            print("⚠️  App will continue without ChromaDB storage (insights won't be persisted)")
-            # Don't crash - let the app run without ChromaDB
+            print(f"ChromaDB initialization failed: {e}")
+            print("App will continue without ChromaDB storage (insights won't be persisted)")
             self.client = None
             self.collection = None
     
@@ -73,15 +69,12 @@ class ChromaLogInsightsService:
         Returns:
             True if stored successfully
         """
-        # Check if ChromaDB is available
         if self.collection is None:
             return False
             
         try:
-            # Prepare the document text (for embedding)
             document_text = f"{cluster_template}\n{natural_language_explanation}\n{suggested_fix}"
             
-            # Prepare metadata
             insight_metadata = {
                 "cluster_template": cluster_template,
                 "natural_language_explanation": natural_language_explanation,
@@ -94,7 +87,6 @@ class ChromaLogInsightsService:
             if metadata:
                 insight_metadata.update(metadata)
             
-            # Use upsert to update if exists, insert if not
             self.collection.upsert(
                 ids=[cluster_id],
                 documents=[document_text],
@@ -104,10 +96,8 @@ class ChromaLogInsightsService:
             return True
             
         except Exception as e:
-            # Silently handle errors to prevent log spam
-            # The app will continue working without ChromaDB storage
             if "compaction" not in str(e).lower():
-                print(f"⚠️  ChromaDB storage warning (cluster {cluster_id}): {str(e)[:100]}")
+                print(f"ChromaDB storage warning (cluster {cluster_id}): {str(e)[:100]}")
             return False
     
     def get_cluster_insight(self, cluster_id: str) -> Optional[Dict]:
@@ -120,7 +110,6 @@ class ChromaLogInsightsService:
         Returns:
             Dict with insight data or None if not found
         """
-        # Check if ChromaDB is available
         if self.collection is None:
             return None
             
@@ -133,7 +122,6 @@ class ChromaLogInsightsService:
             if not result['ids']:
                 return None
             
-            # Extract data
             metadata = result['metadatas'][0]
             
             return {
@@ -226,7 +214,6 @@ class ChromaLogInsightsService:
             return False
 
 
-# Singleton instance
 _chroma_service = None
 
 def get_chroma_service() -> ChromaLogInsightsService:

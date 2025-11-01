@@ -234,13 +234,11 @@ Rules:
                 )
             )
             
-            # Parse the response to extract explanation and fix
             response_text = response.text.strip()
             
             explanation = ""
             fix = ""
             
-            # Try to parse structured response
             if "EXPLANATION:" in response_text and "FIX:" in response_text:
                 parts = response_text.split("EXPLANATION:")
                 if len(parts) > 1:
@@ -248,13 +246,10 @@ Rules:
                     explanation = rest[0].strip()
                     if len(rest) > 1:
                         fix = rest[1].strip()
-                        # Clean up any trailing sections
                         if "Rules:" in fix:
                             fix = fix.split("Rules:")[0].strip()
             
-            # Fallback if parsing failed or empty results
             if not explanation or not fix:
-                # Try to split by newlines and find sections
                 lines = response_text.split('\n')
                 in_explanation = False
                 in_fix = False
@@ -280,7 +275,6 @@ Rules:
                 explanation = ' '.join(exp_lines) if exp_lines else explanation
                 fix = ' '.join(fix_lines) if fix_lines else fix
             
-            # Final fallback
             if not explanation:
                 explanation = "This log pattern requires analysis. Please review the sample logs below."
             if not fix:

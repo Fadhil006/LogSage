@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
-import LoadingAnimation from './LoadingAnimation';
 
 const LogView = ({ logs: apiLogs }) => {
   const [filter, setFilter] = useState('all');
-  const [insightLoading, setInsightLoading] = useState(false);
-  const [insight, setInsight] = useState(null);
-  const [showInsightModal, setShowInsightModal] = useState(false);
 
   // Default demo logs if none provided from API
   const defaultLogs = [
@@ -30,48 +26,6 @@ const LogView = ({ logs: apiLogs }) => {
   };
 
   const filteredLogs = filter === 'all' ? logs : logs.filter(log => log.level === filter);
-
-  const fetchInsight = async (clusterId) => {
-    if (!clusterId) {
-      alert('No cluster ID available for this log');
-      return;
-    }
-
-    setInsightLoading(true);
-    setShowInsightModal(true);
-    setInsight(null);
-
-    try {
-      const response = await fetch(`http://localhost:8000/api/cluster/${clusterId}/insight`);
-      const data = await response.json();
-
-      if (data.success) {
-        setInsight({
-          explanation: data.insight.natural_language_explanation || data.insight.explanation,
-          fix: data.insight.suggested_fix || data.insight.fix,
-          log_samples: data.insight.log_samples || [],
-          cached: data.cached
-        });
-      } else {
-        setInsight({
-          explanation: 'No AI insight available for this log pattern yet.',
-          fix: 'This cluster may not have been analyzed. Please try again.',
-        });
-      }
-    } catch {
-      setInsight({
-        explanation: 'Failed to fetch AI insight. Please check the backend connection.',
-        fix: 'Ensure the backend server is running and try again.',
-      });
-    } finally {
-      setInsightLoading(false);
-    }
-  };
-
-  const closeModal = () => {
-    setShowInsightModal(false);
-    setInsight(null);
-  };
 
   return (
     <div className="bg-white/60 backdrop-blur rounded-[1.25rem] p-8 border border-deepgreen/10 hover:shadow-lg transition-all duration-300">
@@ -165,82 +119,10 @@ const LogView = ({ logs: apiLogs }) => {
               <span className="text-deepgreen flex-1 break-words" title="Log Message">
                 {log.message}
               </span>
-              
-              {/* AI Insight Button */}
-              {log.cluster_id && (
-                <button
-                  onClick={() => fetchInsight(log.cluster_id)}
-                  className="ml-2 text-gold hover:text-olive transition-colors duration-200 shrink-0"
-                  title="Get AI Insight"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                  </svg>
-                </button>
-              )}
             </div>
           </div>
         ))}
       </div>
-
-      {/* AI Insight Modal */}
-      {showInsightModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={closeModal}>
-          <div className="bg-white rounded-[1.25rem] max-w-2xl w-full p-8 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center">
-                <div className="w-10 h-10 bg-gold/10 rounded-xl flex items-center justify-center mr-4">
-                  <svg className="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-deepgreen font-heading">AI Insight</h3>
-              </div>
-              <button onClick={closeModal} className="text-deepgreen/60 hover:text-deepgreen transition-colors">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {insightLoading ? (
-              <LoadingAnimation
-                message="Analyzing with Gemini AI..."
-                subMessage="Generating natural language insights"
-              />
-            ) : insight ? (
-              <div className="space-y-6">
-                {insight.cached && (
-                  <div className="bg-olive/10 border border-olive/30 rounded-lg p-3 flex items-center space-x-2">
-                    <svg className="w-5 h-5 text-olive" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                    <span className="text-sm text-deepgreen font-semibold">Cached insight (instant)</span>
-                  </div>
-                )}
-                <div>
-                  <h4 className="text-lg font-semibold text-olive mb-2 font-heading">Explanation</h4>
-                  <p className="text-deepgreen/80 leading-relaxed">{insight.explanation}</p>
-                </div>
-                <div>
-                  <h4 className="text-lg font-semibold text-gold mb-2 font-heading">Suggested Fix</h4>
-                  <p className="text-deepgreen/80 leading-relaxed">{insight.fix}</p>
-                </div>
-                {insight.log_samples && insight.log_samples.length > 0 && (
-                  <div>
-                    <h4 className="text-lg font-semibold text-deepgreen mb-2 font-heading">Sample Logs</h4>
-                    <div className="bg-deepgreen/5 rounded-lg p-4 font-mono text-xs space-y-1">
-                      {insight.log_samples.slice(0, 3).map((sample, idx) => (
-                        <div key={idx} className="text-deepgreen/70">{sample}</div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

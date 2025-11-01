@@ -41,19 +41,16 @@ class LogDataCleaner:
             for line_num, line in enumerate(f, 1):
                 self.stats["total_lines"] += 1
                 
-                # Skip empty lines
                 if not line.strip():
                     self.stats["empty_lines"] += 1
                     continue
                 
-                # Clean the line
                 cleaned_line = self._clean_line(line)
                 
                 if not cleaned_line:
                     self.stats["malformed_lines"] += 1
                     continue
                 
-                # Remove duplicates
                 if cleaned_line in seen_lines:
                     self.stats["duplicate_lines"] += 1
                     continue
@@ -64,7 +61,6 @@ class LogDataCleaner:
         
         cleaned_content = '\n'.join(cleaned_lines)
         
-        # Save to file if output path provided
         if output_path:
             with open(output_path, 'w', encoding='utf-8') as f:
                 f.write(cleaned_content)
@@ -76,16 +72,12 @@ class LogDataCleaner:
     
     def _clean_line(self, line: str) -> str:
         """Clean individual log line"""
-        # Remove null bytes
         line = line.replace('\x00', '')
         
-        # Remove extra whitespace
         line = ' '.join(line.split())
         
-        # Remove non-printable characters (except common ones)
         line = ''.join(char for char in line if char.isprintable() or char in '\t\n')
         
-        # Normalize line endings
         line = line.strip()
         
         return line
@@ -95,11 +87,9 @@ class LogDataCleaner:
         if delimiter not in line:
             return self._clean_line(line)
         
-        # Split by delimiter, clean each part, rejoin
         parts = line.split(delimiter)
         cleaned_parts = [part.strip() for part in parts]
         
-        # Remove null bytes and non-printable characters
         cleaned_parts = [
             ''.join(char for char in part if char.isprintable() or char in '\t\n')
             for part in cleaned_parts
@@ -109,49 +99,37 @@ class LogDataCleaner:
     
     def remove_sensitive_data(self, line: str) -> str:
         """Remove potentially sensitive information from logs"""
-        # Remove IP addresses
         line = re.sub(r'\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b', '[IP_REDACTED]', line)
         
-        # Remove email addresses
         line = re.sub(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b', '[EMAIL_REDACTED]', line)
         
-        # Remove potential API keys (long alphanumeric strings)
         line = re.sub(r'\b[A-Za-z0-9]{32,}\b', '[KEY_REDACTED]', line)
         
-        # Remove credit card patterns
         line = re.sub(r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b', '[CARD_REDACTED]', line)
         
-        # Remove phone numbers
         line = re.sub(r'\b\d{3}[-.]?\d{3}[-.]?\d{4}\b', '[PHONE_REDACTED]', line)
         
         return line
     
     def normalize_timestamps(self, line: str) -> str:
         """Normalize various timestamp formats"""
-        # Common timestamp patterns
         patterns = [
-            # ISO format: 2024-11-01T10:00:00
             (r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}', 'ISO'),
-            # Standard: 2024-11-01 10:00:00
             (r'\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}', 'STANDARD'),
-            # Slash format: 2024/11/01 10:00:00
             (r'\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2}:\d{2}', 'SLASH'),
         ]
         
-        # Just validate, don't modify (keep original format)
         return line
     
     def fix_encoding_issues(self, line: str) -> str:
         """Fix common encoding issues"""
-        # Fix UTF-8 issues
         replacements = {
-            'â€™': "'",
-            'â€œ': '"',
-            'â€': '"',
-            'â€"': '-',
-            'Ã©': 'é',
-            'Ã¡': 'á',
-            'Ã³': 'ó',
+            '\u2018': "'",
+            '\u2019': "'",
+            '\u201c': '"',
+            '\u201d': '"',
+            '\u2013': '-',
+            '\u2014': '-',
         }
         
         for wrong, right in replacements.items():
@@ -199,26 +177,21 @@ class DLTDataCleaner(LogDataCleaner):
             for line_num, line in enumerate(f, 1):
                 self.stats["total_lines"] += 1
                 
-                # Skip empty lines
                 if not line.strip():
                     self.stats["empty_lines"] += 1
                     continue
                 
-                # Clean the line with DLT-specific logic
                 cleaned_line = self.clean_dlt_line(line, delimiter)
                 
-                # Validate DLT structure
                 if delimiter in cleaned_line:
                     parts = cleaned_line.split(delimiter)
                     if len(parts) < 5:
                         self.stats["malformed_lines"] += 1
                         continue
                 else:
-                    # Not a valid DLT line
                     self.stats["malformed_lines"] += 1
                     continue
                 
-                # Remove duplicates
                 if cleaned_line in seen_lines:
                     self.stats["duplicate_lines"] += 1
                     continue
@@ -229,7 +202,6 @@ class DLTDataCleaner(LogDataCleaner):
         
         cleaned_content = '\n'.join(cleaned_lines)
         
-        # Save to file if output path provided
         if output_path:
             with open(output_path, 'w', encoding='utf-8') as f:
                 f.write(cleaned_content)
@@ -263,7 +235,6 @@ def quick_clean(file_path: str, is_dlt: bool = False, delimiter: str = '||') -> 
 
 
 if __name__ == "__main__":
-    # Example usage
     print("=" * 80)
     print("Log Data Cleaner - Standalone Mode")
     print("=" * 80)

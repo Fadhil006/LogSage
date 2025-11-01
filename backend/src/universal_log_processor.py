@@ -15,26 +15,16 @@ class UniversalLogProcessor:
     Processes logs from any format (DLT, standard text, unclean) into a universal JSON structure.
     """
     
-    # Common log level patterns
     LOG_LEVELS = ['FATAL', 'CRITICAL', 'ERROR', 'WARN', 'WARNING', 'INFO', 'DEBUG', 'TRACE', 'NOTICE']
     
-    # Date/time patterns (most common first for performance)
     TIMESTAMP_PATTERNS = [
-        # ISO 8601 variants
         (r'(\d{4}[-/]\d{2}[-/]\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)', '%Y-%m-%d %H:%M:%S'),
-        # YYYY-MM-DD HH:MM:SS
         (r'(\d{4}[-/]\d{2}[-/]\d{2}\s+\d{2}:\d{2}:\d{2})', '%Y-%m-%d %H:%M:%S'),
-        # DD/MM/YYYY HH:MM:SS
         (r'(\d{2}[-/]\d{2}[-/]\d{4}\s+\d{2}:\d{2}:\d{2})', '%d-%m-%Y %H:%M:%S'),
-        # MMM DD HH:MM:SS (syslog)
         (r'([A-Za-z]{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2})', '%b %d %H:%M:%S'),
-        # [YYYY-MM-DD HH:MM:SS]
         (r'\[(\d{4}[-/]\d{2}[-/]\d{2}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\]', '%Y-%m-%d %H:%M:%S'),
-        # HH:MM:SS only
         (r'^(\d{2}:\d{2}:\d{2}(?:\.\d+)?)', '%H:%M:%S'),
-        # Timestamp in milliseconds
         (r'(\d{13})', 'timestamp_ms'),
-        # Timestamp in seconds
         (r'(\d{10})', 'timestamp_s'),
     ]
     
@@ -49,26 +39,21 @@ class UniversalLogProcessor:
         if not line:
             return ""
         
-        # Remove null bytes and control characters (except newlines and tabs)
         line = re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', line)
         
-        # Normalize whitespace
         line = ' '.join(line.split())
         
         return line.strip()
     
     def extract_timestamp(self, line: str) -> Optional[str]:
         """Extract and normalize timestamp from log line."""
-        # Special handling for DLT format with || delimiter (Date||Time||...)
         if '||' in line:
             parts = line.split('||')
             if len(parts) >= 2:
                 date_part = parts[0].strip()
                 time_part = parts[1].strip()
-                # Combine date and time, remove milliseconds
                 combined = f"{date_part} {time_part.split('.')[0]}"
                 try:
-                    # Try to parse DLT datetime format
                     dt = datetime.strptime(combined, '%Y/%m/%d %H:%M:%S')
                     return dt.strftime('%Y-%m-%d %H:%M:%S')
                 except:
@@ -80,7 +65,6 @@ class UniversalLogProcessor:
                 timestamp_str = match.group(1)
                 
                 try:
-                    # Handle Unix timestamps
                     if fmt == 'timestamp_ms':
                         dt = datetime.fromtimestamp(int(timestamp_str) / 1000)
                         return dt.strftime('%Y-%m-%d %H:%M:%S')
@@ -88,25 +72,18 @@ class UniversalLogProcessor:
                         dt = datetime.fromtimestamp(int(timestamp_str))
                         return dt.strftime('%Y-%m-%d %H:%M:%S')
                     
-                    # Parse regular datetime formats
-                    # Handle ISO 8601 with timezone
                     if 'T' in timestamp_str or 'Z' in timestamp_str or '+' in timestamp_str[-6:]:
-                        # Remove timezone info for simplicity
                         timestamp_str = re.sub(r'[+-]\d{2}:?\d{2}$|Z$', '', timestamp_str)
                         timestamp_str = timestamp_str.replace('T', ' ')
                     
-                    # Remove milliseconds if present
                     timestamp_str = re.sub(r'\.\d+', '', timestamp_str)
                     
-                    # Try to parse with the format
                     try:
                         dt = datetime.strptime(timestamp_str, fmt)
                     except:
-                        # Try parsing without format (let datetime figure it out)
                         from dateutil import parser
                         dt = parser.parse(timestamp_str)
                     
-                    # If only time (no date), use today's date
                     if fmt == '%H:%M:%S':
                         today = datetime.now().date()
                         dt = datetime.combine(today, dt.time())
@@ -123,9 +100,7 @@ class UniversalLogProcessor:
         line_upper = line.upper()
         
         for level in self.LOG_LEVELS:
-            # Look for level as whole word
             if re.search(rf'\b{level}\b', line_upper):
-                # Normalize WARNING to WARN
                 if level == 'WARNING':
                     return 'WARN'
                 return level
@@ -134,14 +109,11 @@ class UniversalLogProcessor:
     
     def extract_source(self, line: str) -> str:
         """Extract source/module/service name from line."""
-        # Special handling for DLT format with || delimiter
-        # Format: Date||Time||Index||ECU||AppID||Message
         if '||' in line:
             parts = line.split('||')
             if len(parts) >= 5:
                 ecu = parts[3].strip()
                 app_id = parts[4].strip()
-                # Combine ECU and AppID as source
                 if ecu and app_id:
                     return f"{ecu}/{app_id}"
                 elif ecu:
@@ -149,7 +121,6 @@ class UniversalLogProcessor:
                 elif app_id:
                     return app_id
         
-        # Common source patterns
         patterns = [
             r'\[([a-zA-Z0-9_-]+(?:[-.]service)?)\]',  # [service-name]
             r'<([a-zA-Z0-9_-]+)>',  # <service-name>
@@ -168,24 +139,16 @@ class UniversalLogProcessor:
     
     def generate_template(self, message: str) -> str:
         """Generate a template ID for the message pattern."""
-        # Normalize message for template matching
-        # Replace numbers with <NUM>
         normalized = re.sub(r'\b\d+(?:\.\d+)?\b', '<NUM>', message)
-        # Replace IPs with <IP>
         normalized = re.sub(r'\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b', '<IP>', normalized)
-        # Replace UUIDs/IDs with <ID>
         normalized = re.sub(r'\b[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\b', '<ID>', normalized, flags=re.IGNORECASE)
         normalized = re.sub(r'\b[A-Z0-9]{20,}\b', '<ID>', normalized)
-        # Replace file paths with <PATH>
         normalized = re.sub(r'[/\\][\w/\\.-]+', '<PATH>', normalized)
-        # Replace URLs with <URL>
         normalized = re.sub(r'https?://[^\s]+', '<URL>', normalized)
         
-        # Check if we've seen this pattern before
         if normalized in self.templates_map:
             return self.templates_map[normalized]
         
-        # Create new template ID
         self.template_counter += 1
         template_id = f"Template_{self.template_counter:03d}"
         self.templates_map[normalized] = template_id
@@ -196,45 +159,35 @@ class UniversalLogProcessor:
         """Extract the core message, removing metadata."""
         message = line
         
-        # Special handling for DLT format with || delimiter
-        # Format: Date||Time||Index||ECU||AppID||Message
         if '||' in line:
             parts = line.split('||')
             if len(parts) >= 6:
-                # Message is everything from the 6th part onwards
                 message = '||'.join(parts[5:]).strip()
                 return message or '-'
         
-        # Remove timestamp
         if timestamp and timestamp != '-':
             for pattern, _ in self.TIMESTAMP_PATTERNS:
                 message = re.sub(pattern, '', message)
         
-        # Remove log level
         if level != '-':
             message = re.sub(rf'\b{level}\b', '', message, flags=re.IGNORECASE)
             message = re.sub(rf'\b{level.lower()}\b', '', message)
         
-        # Remove source if it's wrapped in brackets
         if source != '-':
             message = re.sub(rf'\[{re.escape(source)}\]', '', message)
             message = re.sub(rf'<{re.escape(source)}>', '', message)
         
-        # Remove common prefixes
         message = re.sub(r'^[\[\](){}<>:|\s-]+', '', message)
         
-        # Clean up whitespace
         message = ' '.join(message.split())
         
         return message.strip() or '-'
     
     def detect_anomaly(self, log_entry: Dict[str, str]) -> bool:
         """Detect if a log entry is anomalous."""
-        # Simple heuristic: ERROR/FATAL level logs are anomalies
         if log_entry['level'] in ['ERROR', 'FATAL', 'CRITICAL']:
             return True
         
-        # Very long messages might be anomalies
         if len(log_entry['message']) > 500:
             return True
         
@@ -258,33 +211,26 @@ class UniversalLogProcessor:
         self.template_counter = 0
         self.anomalies = []
         
-        # Detect file type if auto
         if file_type == 'auto':
             file_type = self._detect_file_type(file_path)
         
-        # Read and process file
         try:
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
                 lines = f.readlines()
             
-            # Process each line
             for line_num, line in enumerate(lines, 1):
                 cleaned_line = self.clean_line(line)
                 
-                # Skip empty lines
                 if not cleaned_line:
                     continue
                 
-                # Extract fields
                 timestamp = self.extract_timestamp(cleaned_line) or '-'
                 level = self.extract_log_level(cleaned_line)
                 source = self.extract_source(cleaned_line)
                 message = self.extract_message(cleaned_line, timestamp, level, source)
                 
-                # Generate template
                 template = self.generate_template(message)
                 
-                # Create log entry
                 log_entry = {
                     "timestamp": timestamp,
                     "level": level,
@@ -293,17 +239,14 @@ class UniversalLogProcessor:
                     "message": message
                 }
                 
-                # Check for anomalies
                 if self.detect_anomaly(log_entry):
                     self.anomalies.append(line_num)
                 
                 self.processed_logs.append(log_entry)
             
-            # Calculate processing time
             end_time = datetime.now()
             processing_time = (end_time - start_time).total_seconds()
             
-            # Build result
             result = {
                 "logs": self.processed_logs,
                 "summary": {
@@ -338,14 +281,12 @@ class UniversalLogProcessor:
             
             content = ''.join(first_lines)
             
-            # Check for DLT indicators
             if '||' in content and content.count('||') > 3:
                 return 'dlt'
             
             if 'ECU' in content or 'APID' in content:
                 return 'dlt'
             
-            # Check for structured logs
             if re.search(r'\d{4}[-/]\d{2}[-/]\d{2}', content):
                 return 'standard'
             
@@ -356,7 +297,6 @@ class UniversalLogProcessor:
     
     def process_string(self, log_data: str) -> Dict[str, Any]:
         """Process log data from a string instead of a file."""
-        # Create temporary file
         import tempfile
         with tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.log') as f:
             f.write(log_data)
@@ -366,7 +306,6 @@ class UniversalLogProcessor:
             result = self.process_file(temp_path)
             return result
         finally:
-            # Clean up temp file
             Path(temp_path).unlink(missing_ok=True)
 
 
@@ -386,7 +325,6 @@ def process_log_file(file_path: str, file_type: str = 'auto') -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
-    # Test with a sample file
     import sys
     
     if len(sys.argv) > 1:
