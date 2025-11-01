@@ -100,26 +100,73 @@ const LogView = ({ logs: apiLogs }) => {
         </div>
       </div>
 
+      {/* Field Labels Header */}
+      <div className="bg-olive/10 rounded-lg px-4 py-2 mb-3 flex items-center space-x-3 text-xs font-semibold text-deepgreen/70 font-heading uppercase tracking-wide">
+        <span className="w-36">Timestamp</span>
+        <span className="w-16">Level</span>
+        {logs.some(log => log.source && log.source !== '-') && (
+          <span className="w-24">Source</span>
+        )}
+        {logs.some(log => log.template) && (
+          <span className="w-28">Template</span>
+        )}
+        {logs.some(log => log.ecu) && (
+          <span className="w-20">ECU</span>
+        )}
+        {logs.some(log => log.app_id) && (
+          <span className="w-20">App ID</span>
+        )}
+        <span className="flex-1">Message</span>
+      </div>
+
       <div className="bg-deepgreen/5 rounded-[1.25rem] p-4 max-h-96 overflow-y-auto font-mono text-sm">
         {filteredLogs.map((log) => (
-          <div key={log.id} className="mb-3 pb-3 border-b border-deepgreen/10 last:border-0 hover:bg-white/50 p-2 rounded-lg transition-colors duration-150">
+          <div key={log.id} className="mb-3 pb-3 border-b border-deepgreen/10 last:border-0 hover:bg-white/50 p-3 rounded-lg transition-colors duration-150">
             <div className="flex items-start space-x-3">
-              <span className="text-deepgreen/60 text-xs whitespace-nowrap">{log.timestamp}</span>
-              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold font-heading ${getLogLevelStyle(log.level)}`}>
+              {/* Timestamp */}
+              <span className="text-deepgreen/60 text-xs whitespace-nowrap w-36 flex-shrink-0" title="Timestamp">
+                {log.timestamp}
+              </span>
+              
+              {/* Log Level */}
+              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold font-heading w-16 text-center flex-shrink-0 ${getLogLevelStyle(log.level)}`} title="Log Level">
                 {log.level}
               </span>
-              {/* Show ECU and App ID for DLT logs */}
-              {log.ecu && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-olive/10 text-olive border border-olive/20" title="ECU">
+              
+              {/* Source (if available) */}
+              {logs.some(l => l.source && l.source !== '-') && (
+                <span className="text-deepgreen/70 text-xs w-24 flex-shrink-0 truncate" title={`Source: ${log.source || '-'}`}>
+                  {log.source || '-'}
+                </span>
+              )}
+              
+              {/* Template (if available) */}
+              {logs.some(l => l.template) && (
+                <span className="px-2 py-0.5 rounded-full text-xs bg-olive/10 text-olive border border-olive/20 w-28 text-center flex-shrink-0" title={`Template: ${log.template || '-'}`}>
+                  {log.template || '-'}
+                </span>
+              )}
+              
+              {/* ECU (for DLT logs) */}
+              {logs.some(l => l.ecu) && log.ecu && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-olive/10 text-olive border border-olive/20 w-20 text-center flex-shrink-0" title="ECU">
                   {log.ecu}
                 </span>
               )}
-              {log.app_id && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-gold/10 text-gold border border-gold/20" title="Application ID">
+              
+              {/* App ID (for DLT logs) */}
+              {logs.some(l => l.app_id) && log.app_id && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-gold/10 text-gold border border-gold/20 w-20 text-center flex-shrink-0" title="Application ID">
                   {log.app_id}
                 </span>
               )}
-              <span className="text-deepgreen flex-1">{log.message}</span>
+              
+              {/* Message */}
+              <span className="text-deepgreen flex-1 break-words" title="Log Message">
+                {log.message}
+              </span>
+              
+              {/* AI Insight Button */}
               {log.cluster_id && (
                 <button
                   onClick={() => fetchInsight(log.cluster_id)}

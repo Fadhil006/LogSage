@@ -12,13 +12,14 @@ def is_dlt_format(file_path):
     DLT format indicators:
     - CSV file with headers: Timestamp, Index, ECU, Application ID, Log Message
     - Or tab-separated with at least 5 columns
+    - Or custom delimiter (||) with consistent structure
     
     Returns: (is_dlt: bool, format_type: str)
     """
     try:
         with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
             # Read first few lines
-            first_lines = [f.readline() for _ in range(5)]
+            first_lines = [f.readline() for _ in range(10)]
             
             if not first_lines or not first_lines[0]:
                 return False, "empty"
@@ -52,6 +53,21 @@ def is_dlt_format(file_path):
                 except:
                     pass
             
+            # Check for custom delimiter (||) - DLT format
+            if '||' in first_line:
+                # Count || separators - DLT should have consistent structure (4-6 columns)
+                pipe_count = first_line.count('||')
+                if pipe_count >= 3:  # At least 4 fields
+                    # Verify multiple lines have similar structure
+                    consistent_count = 0
+                    for line in first_lines[1:6]:  # Check next 5 lines
+                        if line.strip() and abs(line.count('||') - pipe_count) <= 1:
+                            consistent_count += 1
+                    
+                    if consistent_count >= 3:  # At least 3 lines with similar structure
+                        print(f"   ℹ Detected custom delimiter '||' with {pipe_count + 1} columns")
+                        return True, "dlt_custom"
+            
             # Check for tab-separated DLT format (5+ columns)
             if '\t' in first_line:
                 tab_count = first_line.count('\t')
@@ -59,6 +75,34 @@ def is_dlt_format(file_path):
                     # Verify second line also has similar structure
                     if len(first_lines) > 1 and first_lines[1].count('\t') >= 4:
                         return True, "dlt_tsv"
+            
+            # Check for consistent multi-column structure with commas or spaces
+            # DLT files typically have 5+ fields per line consistently
+            if ',' in first_line or '  ' in first_line:
+                # Sample multiple lines to check consistency
+                field_counts = []
+                for line in first_lines[:8]:
+                    if not line.strip():
+                        continue
+                    # Count potential field separators
+                    comma_count = line.count(',')
+                    space_count = len([s for s in line.split() if s])
+                    field_counts.append(max(comma_count, space_count))
+                
+                if field_counts:
+                    avg_fields = sum(field_counts) / len(field_counts)
+                    # If consistently 5+ fields and low variance, likely DLT
+                    if avg_fields >= 5 and max(field_counts) - min(field_counts) <= 2:
+                        # Check if lines look structured (not free-form text)
+                        structured_count = 0
+                        for line in first_lines[:8]:
+                            # DLT lines typically start with timestamp or have consistent format
+                            if line and (line[0].isdigit() or line.startswith('[')):
+                                structured_count += 1
+                        
+                        if structured_count >= 5:
+                            print(f"   ℹ Detected structured format with ~{int(avg_fields)} fields, treating as DLT")
+                            return True, "dlt_structured"
             
             # If no DLT indicators found, it's standard text logs
             return False, "text"

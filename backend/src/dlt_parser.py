@@ -26,7 +26,7 @@ class DLTLogParser:
     - Log Message
     """
     
-    def __init__(self, use_llm=True, enable_cleaning=False):
+    def __init__(self, use_llm=True, enable_cleaning=True):
         # Configure Drain3
         config = TemplateMinerConfig()
         config.profiling_enabled = False

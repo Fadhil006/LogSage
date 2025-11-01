@@ -11,6 +11,7 @@ sys.path.append(str(Path(__file__).parent / "src"))
 from src.enhanced_parser import EnhancedLogParser
 from src.config import GEMINI_API_KEY
 from src.chroma_service import get_chroma_service
+from src.universal_log_processor import UniversalLogProcessor
 
 app = FastAPI(title="LogSage API", version="1.0.0")
 
@@ -184,128 +185,45 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
                     pattern_data["app_ids"] = list(dlt_info.get('app_ids', []))[:3]
                 frequent_patterns.append(pattern_data)
         
-        parsed_logs = []
+        # Use Universal Processor to get clean, structured logs for display
+        from src.universal_log_processor import UniversalLogProcessor
         
-        # Handle DLT logs differently - parse structure for display
-        if hasattr(parser, 'dlt_metadata'):
-            # DLT format - parse based on detected delimiter
-            import csv
-            from io import StringIO
-            
-            content_str = content.decode('utf-8', errors='ignore')
-            lines = content_str.split('\n')[:100]
-            
-            # Detect delimiter from first line
-            if lines and '||' in lines[0]:
-                # Custom delimiter format
-                for i, line in enumerate(lines):
-                    if not line.strip():
-                        continue
-                    
-                    parts = [p.strip() for p in line.split('||')]
-                    if len(parts) >= 5:
-                        timestamp = parts[0]
-                        ecu = parts[2]
-                        app_id = parts[3]
-                        message = '||'.join(parts[4:])
-                        
-                        # Determine level from message content
-                        level = "INFO"
-                        message_upper = message.upper()
-                        if "ERROR" in message_upper or "CRITICAL" in message_upper or "FATAL" in message_upper:
-                            level = "ERROR"
-                        elif "WARN" in message_upper or "WARNING" in message_upper:
-                            level = "WARN"
-                        elif "DEBUG" in message_upper:
-                            level = "DEBUG"
-                        
-                        # Find the cluster_id for this log line
-                        cluster_id = None
-                        for cid, log_lines in parser.log_lines_by_cluster.items():
-                            if message in log_lines:
-                                cluster_id = cid
-                                break
-                        
-                        parsed_logs.append({
-                            "id": i + 1,
-                            "timestamp": timestamp,
-                            "level": level,
-                            "message": message,
-                            "cluster_id": cluster_id,
-                            "ecu": ecu,
-                            "app_id": app_id
-                        })
-            else:
-                # CSV format with headers
-                csv_reader = csv.DictReader(StringIO(content_str))
-                
-                for i, row in enumerate(csv_reader):
-                    if i >= 100:  # Limit to first 100 logs
+        universal_processor = UniversalLogProcessor()
+        universal_result = universal_processor.process_file(temp_path, file_type='auto')
+        
+        # Convert universal format to our display format with cluster_id mapping
+        parsed_logs = []
+        for i, log in enumerate(universal_result['logs'][:100]):  # Limit to first 100
+            # Try to find cluster_id by matching message
+            cluster_id = None
+            for cid, log_lines in parser.log_lines_by_cluster.items():
+                # Check if this log's message appears in any cluster's log lines
+                for cluster_line in log_lines:
+                    if log['message'] in cluster_line or cluster_line in log['message']:
+                        cluster_id = cid
                         break
-                    
-                    timestamp = row.get('Timestamp', row.get('timestamp', row.get('Time', '')))
-                    message = row.get('Log Message', row.get('message', row.get('Message', row.get('Payload', ''))))
-                    ecu = row.get('ECU', row.get('ecu', ''))
-                    app_id = row.get('Application ID', row.get('application_id', row.get('APID', '')))
-                    
-                    if not message:
-                        continue
-                    
-                    # Determine level from message content
-                    level = "INFO"
-                    message_upper = message.upper()
-                    if "ERROR" in message_upper or "CRITICAL" in message_upper or "FATAL" in message_upper:
-                        level = "ERROR"
-                    elif "WARN" in message_upper or "WARNING" in message_upper:
-                        level = "WARN"
-                    elif "DEBUG" in message_upper:
-                        level = "DEBUG"
-                    
-                    # Find the cluster_id for this log line
-                    cluster_id = None
-                    for cid, log_lines in parser.log_lines_by_cluster.items():
-                        if message in log_lines:
-                            cluster_id = cid
-                            break
-                    
-                    parsed_logs.append({
-                        "id": i + 1,
-                        "timestamp": timestamp,
-                        "level": level,
-                        "message": message,
-                        "cluster_id": cluster_id,
-                        "ecu": ecu,
-                        "app_id": app_id
-                    })
-        else:
-            # Standard text logs - original parsing logic
-            sample_lines = content.decode('utf-8', errors='ignore').split('\n')[:100]
-            for i, line in enumerate(sample_lines):
-                if line.strip():
-                    parts = line.strip().split()
-                    timestamp = parts[0] if parts else ""
-                    level = "INFO"
-                    if "ERROR" in line.upper():
-                        level = "ERROR"
-                    elif "WARN" in line.upper():
-                        level = "WARN"
-                    elif "DEBUG" in line.upper():
-                        level = "DEBUG"
-                    
-                    # Find the cluster_id for this log line
-                    cluster_id = None
-                    for cid, log_lines in parser.log_lines_by_cluster.items():
-                        if line.strip() in log_lines:
-                            cluster_id = cid
-                            break
-                
-                parsed_logs.append({
-                    "id": i + 1,
-                    "timestamp": timestamp,
-                    "level": level,
-                    "message": line.strip(),
-                    "cluster_id": cluster_id  # Add cluster ID for AI insight fetching
-                })
+                if cluster_id:
+                    break
+            
+            log_entry = {
+                "id": i + 1,
+                "timestamp": log['timestamp'],
+                "level": log['level'],
+                "source": log['source'],
+                "template": log['template'],
+                "message": log['message'],
+                "cluster_id": cluster_id
+            }
+            
+            # Add DLT-specific fields if available
+            if hasattr(parser, 'dlt_metadata'):
+                log_entry["ecu"] = log.get('source', '-')
+                log_entry["app_id"] = '-'
+            
+            parsed_logs.append(log_entry)
+        
+        # Add universal format metadata to response
+        universal_summary = universal_result['summary']
         
         ai_summary = f"Analyzed {total_logs} log entries and identified {len(anomalies)} anomalies across {total_patterns} distinct patterns."
         
@@ -327,7 +245,13 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
             "frequent_patterns": frequent_patterns,
             "parsed_logs": parsed_logs,
             "ai_summary": ai_summary,
-            "refined_clusters": refined_clusters
+            "refined_clusters": refined_clusters,
+            "universal_format": {
+                "enabled": True,
+                "templates_detected": universal_summary['templates_detected'],
+                "anomalies_found": universal_summary['anomalies_found'],
+                "processing_time": universal_summary['processing_time']
+            }
         }
         
         analysis_store[file.filename] = result
@@ -544,6 +468,75 @@ async def get_cluster_insight(cluster_id: str):
         error_detail = f"Error fetching/generating insight: {str(e)}\n{traceback.format_exc()}"
         print(error_detail)
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/process-log")
+async def process_log(file: UploadFile = File(...)):
+    """
+    Universal log processing endpoint.
+    Accepts a log file, detects format, parses, and returns structured JSON.
+    """
+    if not file.filename.endswith(('.log', '.txt', '.csv')):
+        raise HTTPException(status_code=400, detail="Only .log, .txt, and .csv files are supported")
+    
+    try:
+        # Read the uploaded file
+        content = await file.read()
+        log_data = content.decode('utf-8', errors='ignore')
+        
+        # Use UniversalLogProcessor for flexible log parsing
+        processor = UniversalLogProcessor()
+        structured_logs = processor.process(log_data)
+        
+        return JSONResponse(content={
+            "success": True,
+            "filename": file.filename,
+            "total_logs": len(structured_logs),
+            "structured_logs": structured_logs
+        })
+    
+    except Exception as e:
+        import traceback
+        error_detail = f"Error processing log: {str(e)}\n{traceback.format_exc()}"
+        print(error_detail)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/process-universal")
+async def process_universal_log(file: UploadFile = File(...)):
+    """
+    Universal log processor endpoint.
+    Cleans, parses, and formats any log file into standardized JSON structure.
+    
+    Returns:
+        - Cleaned and structured logs with timestamp, level, source, template, and message
+        - Summary with total logs, templates detected, anomalies found, and processing time
+    """
+    try:
+        # Save uploaded file temporarily
+        content = await file.read()
+        
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.log') as temp_file:
+            temp_file.write(content)
+            temp_path = temp_file.name
+        
+        try:
+            # Process the file with universal processor
+            processor = UniversalLogProcessor()
+            result = processor.process_file(temp_path, file_type='auto')
+            
+            return JSONResponse(content=result)
+            
+        finally:
+            # Clean up temp file
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+                
+    except Exception as e:
+        import traceback
+        error_detail = f"Error processing log file: {str(e)}\n{traceback.format_exc()}"
+        print(error_detail)
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 if __name__ == "__main__":
     import uvicorn

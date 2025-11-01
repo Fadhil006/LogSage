@@ -12,7 +12,7 @@ from config import RARE_PATTERN_THRESHOLD, FREQUENCY_THRESHOLD
 import json
 
 class EnhancedLogParser:
-    def __init__(self, use_llm=True, enable_cleaning=False):
+    def __init__(self, use_llm=True, enable_cleaning=True):
         config = TemplateMinerConfig()
         config.profiling_enabled = False
         config.drain_sim_th = 0.5

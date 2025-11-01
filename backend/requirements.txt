@@ -5,3 +5,4 @@ uvicorn[standard]
 python-multipart
 chromadb==1.0.15
 sentence-transformers==5.0.0
+python-dateutil
