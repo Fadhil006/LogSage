@@ -379,7 +379,7 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
             }
         }
         
-        if parser.unparsed_logs:
+        if hasattr(parser, 'unparsed_logs') and parser.unparsed_logs:
             result["unparsed_logs"] = {
                 "count": len(parser.unparsed_logs),
                 "percentage": round((len(parser.unparsed_logs) / (total_logs + len(parser.unparsed_logs))) * 100, 2),

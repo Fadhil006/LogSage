@@ -116,7 +116,7 @@ const LogView = ({ logs: apiLogs }) => {
               )}
               
               {/* Message */}
-              <span className="text-deepgreen flex-1 break-words" title="Log Message">
+              <span className="text-deepgreen flex-1 wrap-break-word" title="Log Message">
                 {log.message}
               </span>
             </div>
