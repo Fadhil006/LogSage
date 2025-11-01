@@ -15,15 +15,11 @@ class EnhancedLogParser:
     def __init__(self, use_llm=True, enable_cleaning=True):
         config = TemplateMinerConfig()
         config.profiling_enabled = False
-        config.drain_sim_th = 0.5
-        config.drain_depth = 4
-        config.drain_max_children = 100
+        config.drain_sim_th = 0.7
+        config.drain_depth = 3
+        config.drain_max_children = 50
         
-        from pathlib import Path
-        project_root = Path(__file__).parent.parent.parent
-        state_file = project_root / "other" / "drain3_state.bin"
-        persistence = FilePersistence(str(state_file))
-        self.template_miner = TemplateMiner(persistence, config)
+        self.template_miner = TemplateMiner(config=config)
         
         self.use_llm = use_llm
         if use_llm:
@@ -39,6 +35,8 @@ class EnhancedLogParser:
         self.changed_patterns = []
         self.log_lines_by_cluster = {}
         self.cleaning_stats = None
+        self.unparsed_logs = []
+        self.unparsed_analysis = None
     
     def parse_logs(self, log_file):
         print("=== Starting Log Parsing with Drain3 ===\n")
@@ -63,33 +61,41 @@ class EnhancedLogParser:
                 if not line:
                     continue
                 
-                result = self.template_miner.add_log_message(line)
-                self.total_lines += 1
-                cluster_id = result["cluster_id"]
-                
-                if cluster_id not in self.log_lines_by_cluster:
-                    self.log_lines_by_cluster[cluster_id] = []
-                self.log_lines_by_cluster[cluster_id].append(line)
-                
-                if result["change_type"] == "cluster_created":
-                    self.new_patterns.append({
-                        "line": line,
-                        "cluster_id": cluster_id,
-                        "template": result["template_mined"]
-                    })
-                    if self.use_llm and len(self.new_patterns) <= 5:
-                        print(f"[NEW PATTERN] {result['template_mined']}")
-                        analysis = self.llm_analyzer.classify_new_pattern(line, result["template_mined"])
-                        print(f"LLM Analysis:\n{analysis}\n")
-                
-                elif result["change_type"] == "cluster_template_changed":
-                    self.changed_patterns.append({
-                        "line": line,
-                        "cluster_id": cluster_id,
-                        "template": result["template_mined"]
-                    })
+                try:
+                    result = self.template_miner.add_log_message(line)
+                    self.total_lines += 1
+                    cluster_id = result["cluster_id"]
+                    
+                    if cluster_id not in self.log_lines_by_cluster:
+                        self.log_lines_by_cluster[cluster_id] = []
+                    self.log_lines_by_cluster[cluster_id].append(line)
+                    
+                    if result["change_type"] == "cluster_created":
+                        self.new_patterns.append({
+                            "line": line,
+                            "cluster_id": cluster_id,
+                            "template": result["template_mined"]
+                        })
+                        if self.use_llm and len(self.new_patterns) <= 5:
+                            print(f"[NEW PATTERN] {result['template_mined']}")
+                            analysis = self.llm_analyzer.classify_new_pattern(line, result["template_mined"])
+                            print(f"LLM Analysis:\n{analysis}\n")
+                    
+                    elif result["change_type"] == "cluster_template_changed":
+                        self.changed_patterns.append({
+                            "line": line,
+                            "cluster_id": cluster_id,
+                            "template": result["template_mined"]
+                        })
+                except Exception as e:
+                    self.unparsed_logs.append(line)
+                    print(f"[UNPARSED] Failed to parse log: {line[:60]}... (Error: {str(e)})")
         
         print(f"[COMPLETE] Parsed {self.total_lines} log lines\n")
+        
+        if self.unparsed_logs:
+            print(f"[WARNING] {len(self.unparsed_logs)} logs could not be parsed by Drain3")
+            self._analyze_unparsed_logs()
     
     def post_clustering_enhancement(self):
         if not self.use_llm:
@@ -224,6 +230,9 @@ class EnhancedLogParser:
             reverse=True
         )
         
+        total_logs_parsed = sum(cluster.size for cluster in clusters_sorted)
+        total_logs = total_logs_parsed if total_logs_parsed > 0 else self.total_lines
+        
         clusters_stored = 0
         
         for cluster in clusters_sorted:
@@ -240,7 +249,7 @@ class EnhancedLogParser:
                     log_samples=sample_logs,
                     metadata={
                         "cluster_size": cluster.size,
-                        "percentage": (cluster.size / self.total_lines * 100) if self.total_lines > 0 else 0,
+                        "percentage": (cluster.size / total_logs * 100) if total_logs > 0 else 0,
                         "ai_analyzed": False  # Mark as not yet analyzed
                     }
                 )
@@ -280,6 +289,9 @@ class EnhancedLogParser:
             reverse=True
         )
         
+        total_logs_parsed = sum(cluster.size for cluster in clusters_sorted)
+        total_logs = total_logs_parsed if total_logs_parsed > 0 else self.total_lines
+        
         insights_generated = 0
         insights_skipped = 0
         
@@ -310,7 +322,7 @@ class EnhancedLogParser:
                     log_samples=sample_logs,
                     metadata={
                         "cluster_size": cluster.size,
-                        "percentage": (cluster.size / self.total_lines * 100) if self.total_lines > 0 else 0,
+                        "percentage": (cluster.size / total_logs * 100) if total_logs > 0 else 0,
                         "ai_analyzed": True
                     }
                 )
@@ -331,6 +343,78 @@ class EnhancedLogParser:
             "insights_skipped": insights_skipped,
             "total_clusters": len(clusters_sorted)
         }
+    
+    def _analyze_unparsed_logs(self):
+        """Analyze unparsed logs using Gemini API as fallback"""
+        
+        if not self.use_llm or not self.unparsed_logs:
+            return
+        
+        unparsed_count = len(self.unparsed_logs)
+        unparsed_percentage = (unparsed_count / (self.total_lines + unparsed_count)) * 100 if (self.total_lines + unparsed_count) > 0 else 0
+        
+        if unparsed_percentage < 5:
+            print(f"[INFO] Only {unparsed_percentage:.1f}% logs unparsed - skipping fallback analysis")
+            return
+        
+        print(f"\n[FALLBACK] Analyzing {unparsed_count} unparsed logs with Gemini...")
+        
+        sample_size = min(50, len(self.unparsed_logs))
+        sample_logs = self.unparsed_logs[:sample_size]
+        
+        try:
+            import google.generativeai as genai
+            from src.config import GEMINI_API_KEY
+            
+            genai.configure(api_key=GEMINI_API_KEY)
+            model = genai.GenerativeModel('gemini-2.0-flash-exp')
+            
+            prompt = f"""Analyze these {unparsed_count} log entries that could not be parsed by Drain3 clustering algorithm.
+
+Sample of unparsed logs:
+{chr(10).join(sample_logs[:20])}
+
+Tasks:
+1. Identify the log format/structure (JSON, syslog, custom, unstructured, etc.)
+2. Detect common patterns or templates in these logs
+3. Identify any anomalies or critical issues
+4. Suggest how to handle these logs (custom parser, preprocessing, etc.)
+5. Rate the severity: LOW (informational), MEDIUM (needs attention), HIGH (critical/errors)
+
+Provide response in JSON format:
+{{
+    "format_detected": "...",
+    "common_patterns": ["pattern1", "pattern2"],
+    "anomalies": ["issue1", "issue2"],
+    "handling_recommendation": "...",
+    "severity": "LOW/MEDIUM/HIGH",
+    "summary": "brief explanation"
+}}"""
+
+            response = model.generate_content(prompt)
+            
+            import json
+            response_text = response.text.strip()
+            if response_text.startswith("```json"):
+                response_text = response_text[7:]
+            if response_text.endswith("```"):
+                response_text = response_text[:-3]
+            
+            self.unparsed_analysis = json.loads(response_text.strip())
+            
+            print(f"[GEMINI ANALYSIS] Format: {self.unparsed_analysis.get('format_detected', 'Unknown')}")
+            print(f"[GEMINI ANALYSIS] Severity: {self.unparsed_analysis.get('severity', 'UNKNOWN')}")
+            print(f"[GEMINI ANALYSIS] Summary: {self.unparsed_analysis.get('summary', 'No summary')}")
+            
+            if self.unparsed_analysis.get('anomalies'):
+                print(f"[GEMINI ANALYSIS] Anomalies detected: {', '.join(self.unparsed_analysis['anomalies'][:3])}")
+            
+        except Exception as e:
+            print(f"[ERROR] Failed to analyze unparsed logs with Gemini: {str(e)}")
+            self.unparsed_analysis = {
+                "error": str(e),
+                "severity": "UNKNOWN"
+            }
     
     def export_structured_logs(self, output_file="structured_logs.json"):
         """Export structured log data for further analysis"""

@@ -152,8 +152,13 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
             reverse=True
         )
         
-        total_logs = parser.total_lines
+        total_logs_parsed = sum(cluster.size for cluster in clusters_sorted)
+        total_logs = total_logs_parsed if total_logs_parsed > 0 else parser.total_lines
         total_patterns = len(clusters_sorted)
+        
+        print(f"\n[DEBUG] Total lines in file: {parser.total_lines}")
+        print(f"[DEBUG] Total lines clustered: {total_logs_parsed}")
+        print(f"[DEBUG] Using for frequency calculation: {total_logs}")
         
         from sklearn.ensemble import IsolationForest
         import numpy as np
@@ -184,9 +189,9 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
         total_clusters = len(features_list)
         
         if total_clusters <= 10:
-            contamination_rate = min(0.7, max(0.5, total_clusters / 15))  # 50-70%
+            contamination_rate = min(0.3, max(0.15, total_clusters / 40))  # 15-30%
         else:
-            contamination_rate = 0.45
+            contamination_rate = 0.1
         
         if len(features_list) >= 3:
             features_array = np.array(features_list)
@@ -209,10 +214,10 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
                 template = data["template"]
                 
                 is_ml_anomaly = (pred == -1)
-                is_rare = (frequency < 0.15)  # Less than 15% (very lenient)
-                is_very_small = (cluster.size <= 5)  # Up to 5 logs
-                has_error_keywords = any(err in template.lower() for err in ['error', 'fail', 'exception', 'critical', 'fatal', 'crash', 'warn', 'timeout', 'refused', 'unable', 'invalid', 'denied', 'abort'])
-                has_unusual_patterns = (template.count('<*>') > 3)  # High variability
+                is_rare = (frequency < 0.02)  # Less than 2% (strict)
+                is_very_small = (cluster.size == 1)  # Only singleton logs
+                has_error_keywords = any(err in template.lower() for err in ['error', 'fail', 'exception', 'critical', 'fatal', 'crash'])
+                has_unusual_patterns = (template.count('<*>') > 5)  # Very high variability
                 
                 if is_ml_anomaly or is_rare or has_error_keywords or is_very_small or has_unusual_patterns:
                     normalized_score = min(max((-score + 0.5) / 1.0, 0), 1)
@@ -251,12 +256,14 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
                 frequency = data["frequency"]
                 template = data["template"]
                 
-                if frequency < 0.05 or cluster.size <= 2:
+                has_critical_keywords = any(err in template.lower() for err in ['error', 'fail', 'exception', 'critical', 'fatal', 'crash'])
+                
+                if (frequency < 0.02 and cluster.size == 1) or has_critical_keywords:
                     anomaly_data = {
                         "id": cluster.cluster_id,
                         "template": template,
                         "count": cluster.size,
-                        "severity": "High" if cluster.size == 1 else "Medium" if cluster.size == 2 else "Low",
+                        "severity": "High" if has_critical_keywords else "Medium",
                         "frequency": round(frequency * 100, 2)
                     }
                     
@@ -371,6 +378,15 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
                 "processing_time": universal_summary['processing_time']
             }
         }
+        
+        if parser.unparsed_logs:
+            result["unparsed_logs"] = {
+                "count": len(parser.unparsed_logs),
+                "percentage": round((len(parser.unparsed_logs) / (total_logs + len(parser.unparsed_logs))) * 100, 2),
+                "sample": parser.unparsed_logs[:10],
+                "analysis": parser.unparsed_analysis
+            }
+            print(f"[WARNING] {len(parser.unparsed_logs)} unparsed logs included in response")
         
         analysis_store[file.filename] = result
         os.unlink(temp_path)
@@ -541,6 +557,9 @@ async def get_cluster_insight(cluster_id: str):
             template, sample_logs, cluster_id
         )
         
+        total_logs_parsed = sum(c.size for c in parser.template_miner.drain.clusters)
+        total_logs = total_logs_parsed if total_logs_parsed > 0 else parser.total_lines
+        
         chroma_service.store_cluster_insight(
             cluster_id=cluster_id,
             cluster_template=template,
@@ -549,7 +568,7 @@ async def get_cluster_insight(cluster_id: str):
             log_samples=sample_logs,
             metadata={
                 "cluster_size": cluster.size,
-                "percentage": (cluster.size / parser.total_lines * 100) if parser.total_lines > 0 else 0,
+                "percentage": (cluster.size / total_logs * 100) if total_logs > 0 else 0,
                 "ai_analyzed": True
             }
         )

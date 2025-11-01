@@ -129,6 +129,29 @@ const Dashboard = ({ analysisData, onNavigate }) => {
               </p>
             </div>
           )}
+
+          {analysisData.unparsed_logs && analysisData.unparsed_logs.count > 0 && (
+            <div className="bg-gold/10 backdrop-blur rounded-[1.25rem] p-6 border-l-4 border-gold mb-6">
+              <div className="flex items-start space-x-3">
+                <svg className="w-6 h-6 text-gold mt-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <div className="flex-1">
+                  <h3 className="font-bold text-deepgreen mb-2">Unparsed Logs Detected ({analysisData.unparsed_logs.count} entries, {analysisData.unparsed_logs.percentage}%)</h3>
+                  {analysisData.unparsed_logs.analysis && (
+                    <div className="space-y-2 text-sm text-deepgreen/80">
+                      <p><strong>Format:</strong> {analysisData.unparsed_logs.analysis.format_detected}</p>
+                      <p><strong>Severity:</strong> <span className={`font-bold ${analysisData.unparsed_logs.analysis.severity === 'HIGH' ? 'text-red-600' : analysisData.unparsed_logs.analysis.severity === 'MEDIUM' ? 'text-orange-600' : 'text-green-600'}`}>{analysisData.unparsed_logs.analysis.severity}</span></p>
+                      <p><strong>Summary:</strong> {analysisData.unparsed_logs.analysis.summary}</p>
+                      {analysisData.unparsed_logs.analysis.handling_recommendation && (
+                        <p><strong>Recommendation:</strong> {analysisData.unparsed_logs.analysis.handling_recommendation}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
