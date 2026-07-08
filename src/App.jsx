@@ -33,22 +33,13 @@ function App() {
   }
 
   const handleUpload = async (file) => {
-    console.log('handleUpload called with file:', file.name)
-    try {
-      console.log('Uploading to API...')
-      const result = await apiService.uploadLog(file)
-      console.log('Upload successful, result:', result)
-      setAnalysisData(result)
-      setCurrentView('dashboard')
-      // Auto scroll to top when navigating to dashboard
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }, 100)
-    } catch (error) {
-      console.error('Upload error:', error)
-      alert(`Upload failed: ${error.message}`)
-      throw error
-    }
+    const result = await apiService.uploadLog(file)
+    setAnalysisData(result)
+    setCurrentView('dashboard')
+    // Auto scroll to top when navigating to dashboard
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }, 100)
   }
 
   const handleNavigate = (view) => {
@@ -57,10 +48,10 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header onNavigate={handleNavigate} apiStatus={apiStatus} currentView={currentView} />
+      <Header onNavigate={handleNavigate} currentView={currentView} />
 
       <div className={`max-w-screen-2xl mx-auto ${currentView !== 'home' ? 'pt-20' : ''}`}>
-        {currentView === 'home' && <Hero onNavigate={handleNavigate} apiStatus={apiStatus} />}
+        {currentView === 'home' && <Hero onNavigate={handleNavigate} />}
         {currentView === 'upload' && <UploadSection onUpload={handleUpload} />}
         {currentView === 'dashboard' && <Dashboard analysisData={analysisData} onNavigate={handleNavigate} />}
         {currentView === 'features' && <Features />}

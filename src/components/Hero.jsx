@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 
-const Hero = ({ onNavigate, apiStatus }) => {
+const Hero = ({ onNavigate }) => {
   const [currentSection, setCurrentSection] = useState(0)
 
   useEffect(() => {

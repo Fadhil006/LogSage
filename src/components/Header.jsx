@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 
-const Header = ({ onNavigate, apiStatus, currentView }) => {
+const Header = ({ onNavigate, currentView }) => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isHoveringTop, setIsHoveringTop] = useState(false)
 

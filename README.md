@@ -21,18 +21,19 @@ A production-grade log analysis platform combining **Drain3** clustering, **Isol
 
 ---
 
-Quick Start
+## Quick Start
 
 Prerequisites
 - Node.js 18+
-- Python 3.8+
-- Gemini API key (create at https://makersuite.google.com/app/apikey)
+- Python 3.10+
+- Gemini API key, optional (create at https://aistudio.google.com/apikey) — parsing,
+  clustering, and anomaly detection work without it; AI insights and RCA need it
 
 1) Backend
 ```bash
 cd backend
-# add your Gemini key to backend/src/custom/config.py:
-# GEMINI_API_KEY = "your-gemini-api-key"
+cp .env.example .env         # add your GEMINI_API_KEY here (optional)
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python api.py
 ```
@@ -41,11 +42,10 @@ Backend: http://localhost:8000 — API docs: http://localhost:8000/docs
 2) Frontend
 ```bash
 # from project root
-cd LogSage
 npm install
 npm run dev
 ```
-Frontend: http://localhost:5174
+Frontend: http://localhost:5173 (API calls are proxied to the backend automatically)
 
 ---
 
@@ -198,17 +198,18 @@ curl -X POST http://localhost:8000/api/analyze-rca \
 ## Project Structure
 
 ```
-acsia-hackathon-25-ah167/
+LogSage/
 ├── backend/
 │   ├── api.py                 # FastAPI endpoints (upload, RCA, health)
 │   ├── requirements.txt       # Python dependencies
-│   ├── chroma_db/            # ChromaDB persistent storage
+│   ├── .env.example           # Environment variable template
 │   └── src/
 │       ├── rca_engine.py      # RCA engine (ML, code extraction, Gemini)
 │       ├── chroma_service.py  # ChromaDB vector store wrapper
 │       ├── enhanced_parser.py # Drain3 log parser
+│       ├── dlt_parser.py      # DLT automotive log parser
 │       ├── format_detector.py # DLT vs standard log detection
-│       ├── config.py          # GEMINI_API_KEY configuration
+│       ├── config.py          # Environment-based configuration
 │       └── universal_log_processor.py  # Multi-format log processor
 ├── src/
 │   ├── components/
@@ -219,21 +220,39 @@ acsia-hackathon-25-ah167/
 │   │   └── Docs.jsx           # API documentation
 │   └── services/
 │       └── api.js             # API client
-├── README.md                  # This file
+├── Dockerfile                 # Multi-stage build (frontend + backend)
+├── render.yaml                # One-click Render deployment
 └── package.json               # Frontend dependencies
 ```
 
 ## Configuration
 
-### Backend (`backend/src/config.py`)
-```python
-GEMINI_API_KEY = "your-gemini-api-key"  # Required for RCA & insights
-LLM_MODEL = "gemini-2.5-flash"          # Gemini model
-```
+All configuration is via environment variables (see `backend/.env.example`):
 
-### Frontend (`src/services/api.js`)
-```javascript
-const API_BASE_URL = "http://localhost:8000"  # Backend URL
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `GEMINI_API_KEY` | — | Enables AI insights & RCA (optional) |
+| `LLM_MODEL` | `gemini-2.5-flash` | Gemini model to use |
+| `PORT` | `8000` | Backend port |
+| `CORS_ORIGINS` | localhost dev ports | Comma-separated allowed origins |
+
+The frontend uses relative `/api` URLs — proxied by Vite in dev, served by
+FastAPI in production. Set `VITE_API_URL` only if the backend runs on a
+different origin.
+
+## Deployment
+
+The Dockerfile builds the React frontend and serves it from FastAPI as a
+single container. Deploy to [Render](https://render.com) in one click:
+
+1. Push this repo to GitHub
+2. Render Dashboard → New → Blueprint → select the repo (`render.yaml` is picked up)
+3. Set `GEMINI_API_KEY` in the environment settings (optional)
+
+Or run it anywhere with Docker:
+```bash
+docker build -t logsage .
+docker run -p 8000:8000 -e GEMINI_API_KEY=your-key logsage
 ```
 
 ## Technology Stack
@@ -250,38 +269,28 @@ const API_BASE_URL = "http://localhost:8000"  # Backend URL
 **ML & AI:**
 - scikit-learn (Isolation Forest, StandardScaler)
 - Google Generative AI (Gemini 2.5 Flash)
-- ChromaDB 1.0.15 (vector store + embeddings)
-- sentence-transformers (text embeddings)
+- ChromaDB (vector store + embeddings)
 
 **Log Processing:**
 - Drain3 (log clustering & template mining)
 - Universal log processor (multi-format support)
 
-Troubleshooting (quick)
-- Port 8000 in use: identify and kill process
+## Troubleshooting
+
+- Port 8000 in use: set `PORT` to another port, or stop the other process
 - 500 on upload: check file size (<10MB recommended) and backend logs
-- Missing `other` directory (Drain3 state): create backend/other or log-sage-demo-main/other
-- No AI responses: ensure GEMINI_API_KEY is valid and available
+- No AI responses: ensure `GEMINI_API_KEY` is set in `backend/.env`
 
-Development tips
-- Backend dev: run `python api.py` with auto-reload (where supported)
+## Development tips
+
+- Backend dev with auto-reload: `RELOAD=1 python api.py`
 - Frontend dev: `npm run dev`
-- Lint & format: follow ESLint (frontend) and PEP8 (backend)
+- Lint: `npm run lint` (frontend), PEP8 (backend)
 
-Contributing
-1. Fork → new branch (`feature/…`)
-2. Implement and test
-3. Open a PR with a clear description
+## License
 
-License
-MIT — see LICENSE for details.
-
-Support
-- Issues: https://github.com/Asterisk-Hunter/LogSage/issues
-- Discussions: https://github.com/Asterisk-Hunter/LogSage/discussions
-- Email: support@logsage.dev
+MIT
 
 ---
 
 Made with care — the LogSage Team 🌿
-```

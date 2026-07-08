@@ -1,6 +1,7 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 import sys
 from pathlib import Path
 import tempfile
@@ -18,13 +19,21 @@ from typing import List, Optional
 
 app = FastAPI(title="LogSage API", version="1.0.0")
 
+cors_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:5173,http://localhost:5174,http://localhost:3000",
+).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:3000"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Built frontend (vite build output at repo root)
+DIST_DIR = Path(__file__).resolve().parent.parent / "dist"
 
 analysis_store = {}
 indexing_status = {"is_indexing": False, "progress": 0, "total": 0, "complete": False}
@@ -41,11 +50,13 @@ class RCARequest(BaseModel):
 
 @app.get("/")
 async def root():
+    if (DIST_DIR / "index.html").exists():
+        return FileResponse(DIST_DIR / "index.html")
     return {"status": "ok", "message": "LogSage API is running"}
 
 @app.get("/api/health")
 async def health_check():
-    gemini_configured = GEMINI_API_KEY and GEMINI_API_KEY != "YOUR_API_KEY_HERE"
+    gemini_configured = bool(GEMINI_API_KEY and GEMINI_API_KEY != "YOUR_API_KEY_HERE")
     return {
         "status": "healthy",
         "gemini_configured": gemini_configured
@@ -127,7 +138,14 @@ async def upload_log(file: UploadFile = File(...), background_tasks: BackgroundT
             parser.parse_dlt_logs(temp_path)
         else:
             parser.parse_logs(temp_path)
-        
+
+        if parser.total_lines == 0 and is_dlt:
+            print("[FALLBACK] DLT parsing produced no lines; retrying with standard text parser")
+            parser = EnhancedLogParser(use_llm=False)
+            parser.parse_logs(temp_path)
+            is_dlt = False
+            format_type = "text"
+
         if parser.total_lines == 0:
             os.unlink(temp_path)
             raise HTTPException(
@@ -772,8 +790,14 @@ async def get_rca_history(limit: int = 10):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+if DIST_DIR.exists():
+    app.mount("/", StaticFiles(directory=DIST_DIR, html=True), name="frontend")
+
+
 if __name__ == "__main__":
     import uvicorn
+    port = int(os.getenv("PORT", "8000"))
     print("Starting LogSage API server...")
-    print("Make sure to configure your Gemini API key in src/custom/config.py")
-    uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=True)
+    if not GEMINI_API_KEY:
+        print("Note: GEMINI_API_KEY is not set — AI insights and RCA are disabled.")
+    uvicorn.run("api:app", host="0.0.0.0", port=port, reload=os.getenv("RELOAD", "0") == "1")
