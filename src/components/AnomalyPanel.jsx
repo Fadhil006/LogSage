@@ -72,13 +72,9 @@ const AnomalyPanel = ({ anomalies: apiAnomalies, totalLogs = 1000 }) => {
         error_density: 0.0
       };
 
-      console.log('🔍 Starting RCA for anomaly:', anomalyId, rcaRequest);
       const response = await ApiService.performRCA(rcaRequest);
-      
-      console.log('✅ RCA completed:', response);
       setRcaResults({ ...rcaResults, [anomalyId]: response.rca });
     } catch (error) {
-      console.error('❌ RCA failed:', error);
       setRcaResults({ 
         ...rcaResults, 
         [anomalyId]: { 

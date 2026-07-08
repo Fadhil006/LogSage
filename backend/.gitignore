@@ -35,3 +35,8 @@ Thumbs.db
 # Environment
 .env
 .env.local
+
+# Runtime state
+chroma_db/
+runtime/
+.venv/

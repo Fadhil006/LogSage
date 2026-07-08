@@ -5,6 +5,7 @@ const UploadSection = ({ onUpload }) => {
   const [isDragging, setIsDragging] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [uploadStatus, setUploadStatus] = useState('')
+  const [uploadError, setUploadError] = useState('')
 
   const handleDragOver = (e) => {
     e.preventDefault()
@@ -26,6 +27,7 @@ const UploadSection = ({ onUpload }) => {
 
   const handleFileUpload = async (file) => {
     setIsUploading(true)
+    setUploadError('')
     setUploadStatus('Analyzing your logs...')
     try {
       if (onUpload) {
@@ -36,7 +38,7 @@ const UploadSection = ({ onUpload }) => {
       // Upload failed - reset state
       setUploadStatus('')
       setIsUploading(false)
-      alert(`Upload failed: ${error.message}`)
+      setUploadError(error.message)
     }
     // Don't set isUploading false here - let parent component handle it
   }
@@ -82,6 +84,13 @@ const UploadSection = ({ onUpload }) => {
           </label>
         </div>
       </div>
+
+      {uploadError && (
+        <div className="mt-6 w-full max-w-3xl rounded-xl border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-700" role="alert">
+          <span className="font-semibold">Upload failed: </span>
+          {uploadError}
+        </div>
+      )}
 
       {isUploading && (
         <LoadingAnimation

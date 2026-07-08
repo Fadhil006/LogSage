@@ -32,9 +32,9 @@ class DLTLogParser:
         config.drain_depth = 4
         config.drain_max_children = 100
         
-        project_root = Path(__file__).parent.parent.parent
-        state_file = project_root / "other" / "dlt_drain3_state.bin"
-        persistence = FilePersistence(str(state_file))
+        runtime_dir = Path(__file__).parent.parent / "runtime"
+        runtime_dir.mkdir(exist_ok=True)
+        persistence = FilePersistence(str(runtime_dir / "dlt_drain3_state.bin"))
         self.template_miner = TemplateMiner(persistence, config)
         
         self.use_llm = use_llm

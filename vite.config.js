@@ -11,4 +11,10 @@ export default defineConfig({
       "@": path.resolve(new URL(import.meta.url).pathname, "..", "./src"),
     },
   },
+  server: {
+    proxy: {
+      // Forward API calls to the FastAPI backend during development
+      "/api": "http://localhost:8000",
+    },
+  },
 })

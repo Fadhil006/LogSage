@@ -65,25 +65,25 @@ def is_dlt_format(file_path):
                     if len(first_lines) > 1 and first_lines[1].count('\t') >= 4:
                         return True, "dlt_tsv"
             
-            if ',' in first_line or '  ' in first_line:
+            if ',' in first_line:
+                # Only comma-delimited files with a consistent column count are
+                # candidates here; whitespace "columns" match ordinary text logs.
                 field_counts = []
                 for line in first_lines[:8]:
                     if not line.strip():
                         continue
-                    comma_count = line.count(',')
-                    space_count = len([s for s in line.split() if s])
-                    field_counts.append(max(comma_count, space_count))
-                
+                    field_counts.append(line.count(','))
+
                 if field_counts:
                     avg_fields = sum(field_counts) / len(field_counts)
-                    if avg_fields >= 5 and max(field_counts) - min(field_counts) <= 2:
+                    if avg_fields >= 4 and max(field_counts) - min(field_counts) <= 1:
                         structured_count = 0
                         for line in first_lines[:8]:
                             if line and (line[0].isdigit() or line.startswith('[')):
                                 structured_count += 1
-                        
+
                         if structured_count >= 5:
-                            print(f"    Detected structured format with ~{int(avg_fields)} fields, treating as DLT")
+                            print(f"    Detected structured CSV-like format with ~{int(avg_fields) + 1} fields, treating as DLT")
                             return True, "dlt_structured"
             
             return False, "text"
